@@ -27,7 +27,7 @@ spec:
                     values: ["true"]
       containers:
         - name: tagger
-          image: docker.io/bitnami/kubectl@sha256:95de17e6eb92da83a58c90a9df0c4cede634f898d2e6b92ea04f4a6ee6ace08d
+          image: docker.io/bitnami/kubectl@sha256:0f8dfc72d1fd8731347148ad1cb821c5053af1defea41d1500b37e5af9d61316
           command: [sh, -c]
           args:
             - |
