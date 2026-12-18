@@ -1,12 +1,12 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: telegram-trading-logs
+  name: telegram-trading-logs-local
   namespace: telegram-trading
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn-durable
+  storageClassName: local-path
   resources:
     requests:
       storage: 1Gi

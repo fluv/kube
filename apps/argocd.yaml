@@ -22,10 +22,23 @@ spec:
             admin.enabled: false
             accounts.claude: apiKey
           params:
+            # Bound reconciliation work on the 2 CPU / 4 GiB recovery node.
+            reposerver.parallelism.limit: "1"
+            reposerver.git.lsremote.parallelism.limit: "1"
+            controller.status.processors: "2"
+            controller.operation.processors: "1"
             server.insecure: "true"
             server.disable.auth: "true"
           rbac:
             policy.default: role:admin
+        redis:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
         dex:
           enabled: false
         controller:

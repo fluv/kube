@@ -13,7 +13,7 @@ Tools exposed: `list_namespaces`, `describe_namespace`, `append`, `get`, `delete
 
 The single-replica Deployment uses `strategy: Recreate` because the
 underlying JSONL is single-writer by design. Data lives on a
-ReadWriteOnce Longhorn PVC (`notebook-data`, 1Gi). Do not raise
+ReadWriteOnce local-path PVC (`notebook-data-local`, 1Gi). Do not raise
 replicas or switch to RollingUpdate without redesigning the storage
 layer — overlapping writers during cutover would corrupt the JSONL.
 

@@ -59,4 +59,4 @@ spec:
             name: tempo-config
         - name: storage
           persistentVolumeClaim:
-            claimName: tempo-storage
+            claimName: tempo-storage-local

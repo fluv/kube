@@ -99,9 +99,8 @@ runcmd:
   #     simulation (HCLOUD_CLUSTER_CONFIG labels) stays consistent with what cloud-init
   #     actually applies. __LOCATION__ is substituted per-pool by
   #     update-cluster-config-secret.py (e.g. hetz-8gb-hel1 → hel1).
-  #   storage.k3s.fluv.net/durable=true — allowlist for longhorn-disk-tagger. Only nodes
-  #     carrying this label receive the tagger pod and have their disks tagged 'durable'.
-  #     Fail-closed: unlabelled nodes (pi, saraneth, future SD-backed nodes) are excluded.
+  #   storage.k3s.fluv.net/durable=true — retained for compatibility with the
+  #     autoscaler's existing scheduling labels; no disk tagger is installed.
   - >
     curl -sfL https://get.k3s.io |
     K3S_URL=https://saraneth.gentoo-mine.ts.net:6443

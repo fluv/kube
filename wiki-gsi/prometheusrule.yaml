@@ -31,8 +31,8 @@ spec:
 
         - alert: WikiGsiDatabasePVCNearlyFull
           expr: |
-            kubelet_volume_stats_available_bytes{namespace="wiki-gsi", persistentvolumeclaim="wiki-gsi-db"}
-            / kubelet_volume_stats_capacity_bytes{namespace="wiki-gsi", persistentvolumeclaim="wiki-gsi-db"}
+            kubelet_volume_stats_available_bytes{namespace="wiki-gsi", persistentvolumeclaim="wiki-gsi-db-local"}
+            / kubelet_volume_stats_capacity_bytes{namespace="wiki-gsi", persistentvolumeclaim="wiki-gsi-db-local"}
             < 0.1
           for: 10m
           labels:
