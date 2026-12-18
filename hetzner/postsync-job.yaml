@@ -57,11 +57,11 @@ spec:
               value: /shared:/usr/local/bin:/usr/bin:/bin
           resources:
             requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              cpu: 100m
+              cpu: 50m
               memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
           volumeMounts:
             - name: hook
               mountPath: /hook

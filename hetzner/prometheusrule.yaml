@@ -9,6 +9,18 @@ spec:
   groups:
     - name: hcloud-init-hook
       rules:
+        - alert: HcloudInitDataUpdateStalled
+          expr: |
+            (time() - kube_job_status_start_time{namespace="kube-system",job_name="hcloud-init-data-update"} > 300)
+              and on(namespace, job_name)
+            (kube_job_status_active{namespace="kube-system",job_name="hcloud-init-data-update"} > 0)
+          for: 2m
+          labels:
+            severity: warning
+            component: hcloud-init-hook
+          annotations:
+            summary: "Hetzner bootstrap hook has been running for over five minutes"
+            description: "Check helper memory limits and CPU throttling as well as API/network connectivity; a running Job is not proof that bootstrap is progressing."
         - alert: HcloudInitDataUpdateFailed
           expr: |
             kube_job_status_failed{
