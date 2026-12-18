@@ -24,6 +24,19 @@ spec:
             description: "The hcloud-init-data-update Job has failed. The autoscaler cluster-config secret may be stale — new Hetzner nodes will be provisioned with the old template. Check the Job logs in kube-system."
     - name: cluster-autoscaler
       rules:
+        - alert: HcloudAutoscalerUnavailable
+          expr: |
+            kube_deployment_status_replicas_available{
+              namespace="kube-system",
+              deployment="hcloud-cluster-autoscaler-hetzner-cluster-autoscaler"
+            } < 1
+          for: 10m
+          labels:
+            severity: warning
+            component: cluster-autoscaler
+          annotations:
+            summary: "Hetzner cluster autoscaler is unavailable"
+            description: "Check bootstrap secrets, init-hook Job, image compatibility and scheduling. Capacity errors in a full datacentre are separate from an unavailable controller."
         - alert: ClusterAutoscalerNodeStuckUnneeded
           # Normal reap time for an unneeded node is scale-down-unneeded-time
           # (5m). A node unneeded for 2h means something is blocking eviction —

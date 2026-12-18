@@ -15,6 +15,9 @@ spec:
     chart: tailscale-operator
     helm:
       values: |
+        # Authenticate API requests as the calling Tailscale identity.
+        apiServerProxyConfig:
+          mode: "true"
         operatorConfig:
           defaultTags:
             - "tag:k8s-operator"
