@@ -26,12 +26,6 @@
 
 users:
   - default
-  - name: claude
-    shell: /bin/bash
-    ssh_authorized_keys:
-      # Pubkey is inlined; keep in sync with /home/claude/.ssh/id_ed25519_kube.pub
-      # on the pi. If rotated, update here and re-run update-cloud-init-secret.py.
-      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICx3FhQP0y+OKUoFw7CMKCsh4yQE/r4A2tC2M/sjWIdz claude@pi.home.arpa-kube
 
 runcmd:
   # Install Tailscale via apt (pkgs.tailscale.com has AAAA records, no IPv4 needed)
@@ -40,13 +34,6 @@ runcmd:
   - curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list -o /etc/apt/sources.list.d/tailscale.list
   - apt-get update -qq
   - apt-get install -y tailscale
-
-  # Authorize zuzak's GitHub-listed keys for root ssh login before Tailscale
-  # takes over DNS. Nodes have public IPv4 so github.com is directly reachable.
-  - mkdir -p /root/.ssh
-  - chmod 700 /root/.ssh
-  - curl -fsSL https://github.com/zuzak.keys -o /root/.ssh/authorized_keys
-  - chmod 600 /root/.ssh/authorized_keys
 
   # Join the tailnet. No exit node needed — public IPv4 is available.
   # Deliberately NOT --accept-routes. With it, this node ingests the per-host
@@ -96,6 +83,7 @@ runcmd:
           tailscale debug prefs 2>/dev/null | grep -qF "${PRIVATE_IP}"; do
       sleep 2
     done
+  - tailscale set --ssh
 
   # Join the cluster as an agent node.
   # --node-ip: register the Tailscale IP so the control plane can reach this node.
