@@ -32,8 +32,8 @@ are intentionally redacted there. Check the hook Job and autoscaler pod logs;
 provisioning capacity errors are separate from credential/configuration errors.
 
 Autoscaler v1.37.0 matches Kubernetes v1.37. Worker cloud-init joins
-`https://hetz-m-4gb-hel1:6443` over Tailscale. The short hostname is present in the
-API certificate; the former `saraneth` endpoint is retired. The control-plane
+`https://k3s.gentoo-mine.ts.net:6443` over Tailscale. This stable hostname is
+present in the API certificate; the former `saraneth` endpoint is retired. The control-plane
 server itself must have a persistent Tailscale identity; only autoscaled workers
 should be ephemeral. Do not enable automated scale-down of nodes containing
 irreplaceable local-path data without a separate storage plan.
