@@ -19,6 +19,19 @@ spec:
           domain: argocd.gentoo-mine.ts.net
         configs:
           cm:
+            # A newly created CNPG Cluster can have no status yet. The bundled
+            # health script indexes phaseReason on nil and blocks unrelated syncs.
+            resource.customizations.health.postgresql.cnpg.io_Cluster: |
+              local hs = {}
+              hs.status = "Progressing"
+              hs.message = "Waiting for CloudNativePG cluster status"
+              if obj.status ~= nil then
+                hs.message = obj.status.phase or hs.message
+                if obj.status.phase == "Cluster in healthy state" then
+                  hs.status = "Healthy"
+                end
+              end
+              return hs
             admin.enabled: false
             accounts.claude: apiKey
           params:

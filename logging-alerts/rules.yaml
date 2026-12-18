@@ -140,6 +140,15 @@ spec:
 
     - name: control-plane-recovery
       rules:
+        - alert: ArgoApplicationHealthUnknown
+          expr: argocd_app_info{health_status="Unknown"} == 1
+          for: 10m
+          labels:
+            severity: warning
+            component: argocd
+          annotations:
+            summary: "Argo CD cannot determine health for {{ $labels.name }}"
+            description: "Check comparison errors and resource health customizations; a failing health script can block unrelated resources in the same Application."
         - alert: NodeMemoryHeadroomLow
           expr: node_memory_MemAvailable_bytes < 350 * 1024 * 1024
           for: 5m
