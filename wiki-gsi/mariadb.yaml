@@ -74,7 +74,7 @@ spec:
       volumes:
         - name: db-data
           persistentVolumeClaim:
-            claimName: wiki-gsi-db
+            claimName: wiki-gsi-db-local
         - name: db-init
           configMap:
             name: wiki-gsi-settings

@@ -45,9 +45,7 @@ spec:
               - name: 'null'
           alertmanagerSpec:
             priorityClassName: cluster-low
-            # The Longhorn CSI node plugin runs only on control-plane nodes
-            # (systemManagedComponentsNodeSelector). Alertmanager's PVC is
-            # Longhorn-backed, so it must not schedule to a burst node.
+            # Keep node-local Alertmanager storage off ephemeral burst nodes.
             nodeSelector:
               node-role.kubernetes.io/control-plane: "true"
             resources:
@@ -59,7 +57,7 @@ spec:
             storage:
               volumeClaimTemplate:
                 spec:
-                  storageClassName: longhorn-durable
+                  storageClassName: local-path
                   accessModes:
                     - ReadWriteOnce
                   resources:
@@ -172,36 +170,6 @@ spec:
           enabled: false
         cleanPrometheusOperatorObjectNames: true
         kube-state-metrics:
-          # kube-state-metrics exposes no label_* dimensions on kube_node_labels
-          # unless the label is allowlisted here. HetznerNodeMissingDurableLabel
-          # (hetzner/prometheusrule.yaml) needs both of these; without the
-          # allowlist the rule evaluates against empty series and never fires.
-          metricLabelsAllowlist:
-            - nodes=[instance.hetzner.cloud/provided-by,storage.k3s.fluv.net/durable]
-          rbac:
-            extraRules:
-              - apiGroups: [longhorn.io]
-                resources: [backuptargets]
-                verbs: [list, watch]
-          customResourceState:
-            enabled: true
-            config:
-              kind: CustomResourceStateMetrics
-              spec:
-                resources:
-                  - groupVersionKind:
-                      group: longhorn.io
-                      version: v1beta2
-                      kind: BackupTarget
-                    metricNamePrefix: longhorn_backup_target
-                    metrics:
-                      - name: available
-                        help: "Whether the Longhorn backup target is available (1 = available, 0 = not)"
-                        each:
-                          type: Gauge
-                          gauge:
-                            path: [status, available]
-                            nilIsZero: true
         defaultRules:
           create: true
           additionalRuleLabels:

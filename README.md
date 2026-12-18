@@ -7,6 +7,22 @@ To bootstrap anew:
 3. sign in and click "new app" then "edit as YAML"
 4. paste in the contents of [apps.yaml](apps/apps.yaml)
 
+## Current recovery deployment
+
+The active control plane is a 2 CPU / 4 GiB Hetzner server,
+`hetz-m-4gb-hel1`. Argo CD is exposed through Tailscale at
+https://argocd.gentoo-mine.ts.net/. Reconciliation concurrency is limited to keep
+the Kubernetes API responsive. Botsnack, the descheduler and the cloud controller
+remain paused; Pending workloads are expected until capacity and secrets are ready.
+
+Longhorn is retired from the desired configuration. Fresh, explicitly named
+`local-path` claims replace its empty volumes. Local-path data belongs to the
+node and does not replicate or follow workloads to another node. Hetzner block
+storage remains available as an explicit option once cloud credentials are ready.
+See [the recovery configuration and handoff](docs/hetzner-recovery.md) for the
+ordered retirement of the paused live Longhorn installation and node settings.
+The topology below describes the earlier deployment.
+
 ## Cluster overview
 
 I have two stable Kubernetes nodes at the moment.
@@ -63,11 +79,9 @@ controller that is bundled with k3s, we can install k3s with the
 `--disable=traefik` flag to save some overhead. I chose to use Ingress-Nginx as
 I was already familiar with it.
 
-For volumes and storage, we&rsquo;re using [**Longhorn**](https://longhorn.io/),
-which means that any persistent storage used by our containers will, by default,
-be replicated in both nodes. As I want to run some applications that have heavy
-read/write activity, I have configured a StorageClass that removes SD cards from
-the pool where needed.
+Small single-node workloads use the k3s **local-path provisioner**. Cloud-backed
+workloads explicitly request `hcloud-volumes`. Longhorn is no longer installed by
+this repository; see the recovery handoff for removing the former installation.
 
 ### Observability
 

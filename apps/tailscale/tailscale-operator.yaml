@@ -18,7 +18,7 @@ spec:
         operatorConfig:
           defaultTags:
             - "tag:k8s-operator"
-          priorityClassName: cluster-low
+          priorityClassName: cluster-critical
         proxyConfig:
           defaultTags: "tag:k8s-operator"
   destination:

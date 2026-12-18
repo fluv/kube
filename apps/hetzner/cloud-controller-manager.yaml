@@ -15,6 +15,8 @@ spec:
     chart: hcloud-cloud-controller-manager
     helm:
       valuesObject:
+        # Restore to 1 after kube-system/hcloud credentials are provisioned.
+        replicaCount: 0
         args:
           cloud-provider: hcloud
           allow-untagged-cloud: "true"

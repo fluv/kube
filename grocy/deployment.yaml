@@ -58,7 +58,7 @@ spec:
       volumes:
         - name: grocy-config
           persistentVolumeClaim:
-            claimName: grocy-config
+            claimName: grocy-config-local
         - name: grocy-php-config
           configMap:
             name: grocy-php-config

@@ -1,14 +1,12 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: wiki-gsi-db
+  name: wiki-gsi-db-local
   namespace: wiki-gsi
-  annotations:
-    recurring-job.longhorn.io/b2-daily-backup: enabled
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn-durable
+  storageClassName: local-path
   resources:
     requests:
       storage: 2Gi
@@ -16,14 +14,12 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: wiki-gsi-images
+  name: wiki-gsi-images-local
   namespace: wiki-gsi
-  annotations:
-    recurring-job.longhorn.io/b2-daily-backup: enabled
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 1Gi

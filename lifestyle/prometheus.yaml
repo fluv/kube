@@ -53,7 +53,7 @@ spec:
   storage:
     volumeClaimTemplate:
       spec:
-        storageClassName: longhorn-durable
+        storageClassName: local-path
         accessModes:
           - ReadWriteOnce
         resources:

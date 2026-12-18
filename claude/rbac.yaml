@@ -84,27 +84,6 @@ rules:
       - pods
       - nodes
     verbs: ["get", "list"]
-  - apiGroups: ["longhorn.io"]
-    resources:
-      - volumes
-      - volumeattachments
-      - engines
-      - replicas
-      - settings
-      - nodes
-      - disks
-      - backups
-      - backupvolumes
-      - backuptargets
-      - snapshots
-      - instancemanagers
-      - engineimages
-      - recurringjobs
-      - orphans
-      - systembackups
-      - systemrestores
-      - sharemanagers
-    verbs: ["get", "list", "watch"]
   - apiGroups: ["argoproj.io"]
     resources:
       - applications
@@ -177,20 +156,6 @@ rules:
   - apiGroups: [""]
     resources: ["pods"]
     verbs: ["delete"]
----
-# Cluster-wide role for Longhorn volume recovery operations.
-# Needed for clearing failedAt on stuck replicas during volume salvage,
-# or setting salvageRequested on engines. These are runtime state
-# managed by Longhorn itself, not declared in git — patching them does
-# not bypass GitOps.
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
-metadata:
-  name: claude-longhorn-recovery
-rules:
-  - apiGroups: ["longhorn.io"]
-    resources: ["replicas", "engines", "volumes"]
-    verbs: ["patch", "update"]
 ---
 # Grant write access in the claude namespace itself.
 apiVersion: rbac.authorization.k8s.io/v1
@@ -327,42 +292,6 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: claude-namespace-admin
-subjects:
-  - kind: ServiceAccount
-    name: claude
-    namespace: claude
----
-# Grant pod-recycle access in longhorn-system. Needed for stale-IP
-# recovery on Longhorn DaemonSets (longhorn-manager, longhorn-csi-plugin,
-# engine-image) after CNI/networking changes.
-# Uses claude-pod-restart (pods/delete only), not claude-namespace-admin,
-# to avoid granting pods/exec in a namespace that runs root containers
-# (longhorn-driver-deployer runs as UID 0).
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: claude
-  namespace: longhorn-system
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: claude-pod-restart
-subjects:
-  - kind: ServiceAccount
-    name: claude
-    namespace: claude
----
-# Grant Longhorn replica/engine/volume patch access for volume recovery
-# operations (clearing failedAt on stuck replicas, requesting salvage).
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: claude-longhorn-recovery
-  namespace: longhorn-system
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: claude-longhorn-recovery
 subjects:
   - kind: ServiceAccount
     name: claude

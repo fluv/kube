@@ -138,6 +138,36 @@ spec:
             summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} has been Pending for 30 minutes"
             description: "Pod cannot schedule — check resource requests, node taints, and PVC binding."
 
+    - name: control-plane-recovery
+      rules:
+        - alert: NodeMemoryHeadroomLow
+          expr: node_memory_MemAvailable_bytes < 350 * 1024 * 1024
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Node {{ $labels.instance }} has less than 350 MiB available memory"
+            description: "Memory headroom is approaching the recovery node's 300 MiB eviction threshold. Check application and image-unpack load before restarting services."
+        - alert: NodeRuntimeFilesystemNearlyFull
+          expr: |
+            (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}
+              / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) < 0.15
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Node {{ $labels.instance }} root filesystem has less than 15% free"
+            description: "Investigate image pull/unpack churn and containerd disk usage. Do not wipe runtime directories or indiscriminately delete leases."
+        - alert: ArgoCoreComponentUnavailable
+          expr: |
+            kube_deployment_status_replicas_available{namespace="argocd",deployment=~"argocd-server|argocd-repo-server|argocd-redis"} < 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Argo CD component {{ $labels.deployment }} is unavailable"
+            description: "Check node pressure, scheduling, readiness probes and repository generation load; API stability takes priority over a mass sync."
+
     - name: node-load
       rules:
         - alert: NodeHighLoad

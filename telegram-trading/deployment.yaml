@@ -90,4 +90,4 @@ spec:
       volumes:
         - name: logs
           persistentVolumeClaim:
-            claimName: telegram-trading-logs
+            claimName: telegram-trading-logs-local

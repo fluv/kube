@@ -18,6 +18,10 @@ spec:
         controller:
           kind: DaemonSet
           priorityClassName: cluster-critical
+          resources:
+            requests:
+              cpu: 50m
+              memory: 90Mi
           metrics:
             enabled: true
             serviceMonitor:
