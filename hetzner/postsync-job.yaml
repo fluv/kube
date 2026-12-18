@@ -48,6 +48,11 @@ spec:
               python3 /hook/update-cluster-config-secret.py
               kubectl rollout restart deployment -n kube-system hcloud-cluster-autoscaler-hetzner-cluster-autoscaler
           env:
+            - name: HCLOUD_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hcloud
+                  key: token
             - name: PATH
               value: /shared:/usr/local/bin:/usr/bin:/bin
           resources:

@@ -21,6 +21,8 @@ node and does not replicate or follow workloads to another node. Hetzner block
 storage remains available as an explicit option once cloud credentials are ready.
 See [the recovery configuration and handoff](docs/hetzner-recovery.md) for the
 ordered retirement of the paused live Longhorn installation and node settings.
+See also [Tailscale API authentication and autoscaler bootstrap](docs/tailscale-auth-and-autoscaler.md)
+for credential templates and setup.
 The topology below describes the earlier deployment.
 
 ## Cluster overview

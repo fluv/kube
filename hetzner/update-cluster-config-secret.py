@@ -18,19 +18,34 @@ Never prints secret values. Usage:
     python3 update-cluster-config-secret.py
     python3 update-cluster-config-secret.py --dry-run
 """
-import argparse, base64, json, subprocess, sys
+import argparse, base64, json, os, subprocess, sys
+import urllib.request
 from pathlib import Path
 
 TEMPLATE = Path(__file__).parent / "cloud-init-template.yaml"
 SECRET_NAME = "hcloud-init-data"
 SECRET_NS = "kube-system"
 IMAGE = "ubuntu-24.04"
-# Hetzner network ID for k3s-private (10.30.0.0/16). Including this in
-# nodeConfigs ensures the network is attached at server-creation time, not as
-# a post-creation step. Post-creation attachment causes the Hetzner SDN to
-# skip initialising inbound routing for the node's private IP, breaking
-# flannel VxLAN from other nodes (confirmed on hetz-8gb, 2026-05-30).
-NETWORK_ID = 12239723
+# Resolve the current project's network rather than reusing a network ID from
+# the former cluster. The token is supplied to the hook via a Secret-backed env.
+NETWORK_NAME = "k3s-private"
+
+
+def resolve_network_id():
+    token = os.environ.get("HCLOUD_TOKEN", "").strip()
+    if not token:
+        raise ValueError("HCLOUD_TOKEN is required to resolve the private network")
+    request = urllib.request.Request(
+        "https://api.hetzner.cloud/v1/networks?name=" + NETWORK_NAME,
+        headers={"Authorization": "Bearer " + token},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        networks = json.load(response)["networks"]
+    matches = [n for n in networks if n["name"] == NETWORK_NAME]
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one Hetzner network named " + NETWORK_NAME)
+    return matches[0]["id"]
+
 
 # Each entry requires "name" (autoscaler pool key) and "location" (Hetzner region,
 # e.g. hel1/nbg1). Missing "location" raises KeyError at run time — intentional.
@@ -80,6 +95,7 @@ def main():
                    help="Print rendered cluster-config JSON (with secrets redacted) without applying")
     args = p.parse_args()
 
+    network_id = resolve_network_id()
     ts_key, k3s_token = get_secret_values()
 
     template = TEMPLATE.read_text()
@@ -90,7 +106,7 @@ def main():
         location = pool["location"]
         cloud_init = base_cloud_init.replace("__LOCATION__", location)
         labels = {**BASE_LABELS, "csi.hetzner.cloud/location": location}
-        return {"cloudInit": cloud_init, "labels": labels, "networks": [NETWORK_ID]}
+        return {"cloudInit": cloud_init, "labels": labels, "networks": [network_id]}
 
     config = {
         "imagesForArch": {"amd64": IMAGE},
