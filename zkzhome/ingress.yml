@@ -4,9 +4,12 @@ kind: Ingress
 metadata:
   name: zuzakistan
   namespace: zkzhome
-  # cert-manager not enabled for now
   annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web
+    cert-manager.io/cluster-issuer: letsencrypt-production
+    traefik.ingress.kubernetes.io/router.middlewares: zkzhome-redirect-https@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
 spec:
   ingressClassName: traefik
   rules:
@@ -20,3 +23,7 @@ spec:
                 name: zkzhome
                 port:
                   name: http
+  tls:
+    - hosts:
+        - zuzakistan.com
+      secretName: zuzakistan-com-tls

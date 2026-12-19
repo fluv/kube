@@ -21,8 +21,12 @@ pruned and the Traefik ServiceLB pod starts on the public node.
   is Opaque with a single htpasswd entry if Traefik reports middleware errors.
   The existing `auth` key works. Traefik 3.8.1 accepts any single key for
   [this Secret type](https://github.com/traefik/traefik/blob/v3.8.1/pkg/provider/kubernetes/crd/kubernetes.go#L1513-L1538).
-- Check printer docs separately, webhook path restrictions, and the HTTP-only
-  zuzakistan.com route directly against the origin because DNS points elsewhere.
+- Check printer docs separately, webhook path restrictions, and the
+  zuzakistan.com route. Before enabling its TLS Ingress, verify port 80
+  reaches Traefik on each published A and AAAA record. Remove stale or
+  unreachable AAAA records before rollout if they cannot be fixed. The
+  site redirects HTTP to HTTPS, while the separate HTTP-01 solver route
+  needs port 80 for issuance and renewal.
   Account for paused workloads. Keep the disabled notebook private.
 - Check certificate renewal, PodMonitor discovery and the service label on
   Traefik metrics used by the MCP 5xx alerts. These alerts only cover
