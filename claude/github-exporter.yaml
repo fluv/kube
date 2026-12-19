@@ -184,7 +184,7 @@ spec:
     spec:
       initContainers:
         - name: pip-install
-          image: python:3.14-slim@sha256:c3e521df8b2b498a7a682e7e18676771cb80c6b75b8699af886b2d554ce40151
+          image: python:3.15-slim@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f
           command:
             - pip
             - install
@@ -197,7 +197,7 @@ spec:
               mountPath: /pip-packages
       containers:
         - name: github-exporter
-          image: python:3.14-slim@sha256:c3e521df8b2b498a7a682e7e18676771cb80c6b75b8699af886b2d554ce40151
+          image: python:3.15-slim@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f
           command: [python3, /scripts/github-exporter.py]
           ports:
             - name: metrics
