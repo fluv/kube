@@ -91,7 +91,11 @@ this repository; see the recovery handoff for removing the former installation.
 
 Cluster metrics come from [**Prometheus**](https://prometheus.io/) via the
 [`kube-prometheus-stack`](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack)
-chart. Logs are collected cluster-wide by [**Grafana Alloy**](https://grafana.com/docs/alloy/)
+chart. Its Argo CD sync retries indefinitely with exponential backoff capped at
+three minutes, allowing admission-certificate bootstrap to recover after a
+temporary cert-manager outage. If an operation already exhausted its retries
+before this policy was installed, retry that operation through Argo CD once.
+Logs are collected cluster-wide by [**Grafana Alloy**](https://grafana.com/docs/alloy/)
 running as a DaemonSet, which tails `/var/log/pods` on each node and ships the
 streams to a single-binary [**Grafana Loki**](https://grafana.com/oss/loki/)
 instance pinned to the Pi. Both are surfaced through a
