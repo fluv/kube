@@ -11,7 +11,7 @@ spec:
     - Ingress
     - Egress
   ingress:
-    # Allow inbound MCP traffic from the nginx-ingress controller only.
+    # Allow inbound MCP traffic from ingress controllers only.
     - from:
         - namespaceSelector:
             matchLabels:
@@ -19,6 +19,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: ingress-nginx
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
       ports:
         - port: 8931
           protocol: TCP

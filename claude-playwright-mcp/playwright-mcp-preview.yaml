@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: playwright-mcp-preview
+  namespace: claude-playwright-mcp
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: claude-playwright-mcp-redirect-https@kubernetescrd,claude-playwright-mcp-mcp-auth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: playwright.mcp.k3s.fluv.net
+      http:
+        paths:
+          - path: /mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: playwright-mcp
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - playwright.mcp.k3s.fluv.net
+      secretName: playwright-mcp-k3s-fluv-net-tls
