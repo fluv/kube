@@ -9,7 +9,7 @@ pruned and the Traefik ServiceLB pod starts on the public node.
   (eleven from this repo plus tf2-web from tf2-server), nine Tailscale
   routes and the disabled notebook. Check both cert-manager HTTP-01 solvers.
 - Confirm the nginx controller Service is gone, Traefik includes 37.27.252.66
-  and both Traefik ServiceLB pods are Ready. Check Argo CD sync and controller
+  and every Traefik ServiceLB pod is Ready. Check Argo CD sync and controller
   logs if nginx still holds the ports.
 - Verify HTTP redirects, valid HTTPS, and a Basic challenge for unauthenticated
   MCP requests. All six MCP deployments were paused at cutover planning.

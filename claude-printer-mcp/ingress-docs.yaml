@@ -3,7 +3,8 @@ kind: Ingress
 metadata:
   name: printer-mcp-docs
   namespace: claude-printer-mcp
-  # Traefik routes /docs without Basic Auth. Only the sibling Ingress requires it.
+  # The printer app looks up /docs/{token}.pdf by a random UUID. Possession
+  # of the URL grants access, so Traefik leaves this route outside Basic Auth.
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: >-
       web,
