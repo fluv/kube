@@ -4,7 +4,7 @@ metadata:
   name: awair-exporter
   namespace: lifestyle
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: awair-exporter

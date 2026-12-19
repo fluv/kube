@@ -42,6 +42,10 @@ Certificate alerts distinguish missing expiry timestamps from expired certificat
 The Telegram Trading, Botsnack and TF2 knocker availability rules check desired
 replicas so intentional pauses do not trigger outage alerts.
 
+The Pi is offline during recovery. Alloy OTLP and the Awair, Haverland, LG TV
+and Meaco exporters have zero replicas. Restore each to one replica after
+`pi.home.arpa` rejoins and its host directories and device credentials are ready.
+
 ## Cluster overview
 
 I have two stable Kubernetes nodes at the moment.
