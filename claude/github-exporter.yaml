@@ -173,7 +173,7 @@ metadata:
   name: github-exporter
   namespace: claude
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: github-exporter
