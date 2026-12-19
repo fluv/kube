@@ -7,7 +7,9 @@ metadata:
   namespace: argocd
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
-    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
     traefik.ingress.kubernetes.io/router.middlewares: argocd-redirect-https@kubernetescrd
 spec:
   ingressClassName: traefik

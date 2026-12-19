@@ -5,8 +5,12 @@ metadata:
   namespace: claude-waitrose-mcp
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
-    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
-    traefik.ingress.kubernetes.io/router.middlewares: claude-waitrose-mcp-redirect-https@kubernetescrd,claude-waitrose-mcp-mcp-auth@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
+    traefik.ingress.kubernetes.io/router.middlewares: >-
+      claude-waitrose-mcp-redirect-https@kubernetescrd,
+      claude-waitrose-mcp-mcp-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:

@@ -5,8 +5,12 @@ metadata:
   namespace: claude-playwright-mcp
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
-    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
-    traefik.ingress.kubernetes.io/router.middlewares: claude-playwright-mcp-redirect-https@kubernetescrd,claude-playwright-mcp-mcp-auth@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
+    traefik.ingress.kubernetes.io/router.middlewares: >-
+      claude-playwright-mcp-redirect-https@kubernetescrd,
+      claude-playwright-mcp-mcp-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:

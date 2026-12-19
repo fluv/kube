@@ -4,7 +4,9 @@ metadata:
   name: printer-mcp-docs
   namespace: claude-printer-mcp
   annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
     traefik.ingress.kubernetes.io/router.middlewares: claude-printer-mcp-redirect-https@kubernetescrd
 spec:
   ingressClassName: traefik

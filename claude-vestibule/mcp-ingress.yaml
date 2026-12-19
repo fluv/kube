@@ -5,8 +5,12 @@ metadata:
   namespace: claude-vestibule
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
-    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
-    traefik.ingress.kubernetes.io/router.middlewares: claude-vestibule-redirect-https@kubernetescrd,claude-vestibule-mcp-auth@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
+    traefik.ingress.kubernetes.io/router.middlewares: >-
+      claude-vestibule-redirect-https@kubernetescrd,
+      claude-vestibule-mcp-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
