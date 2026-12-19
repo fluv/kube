@@ -28,7 +28,7 @@ spec:
           create: false
         controller:
           type: deployment
-          replicas: 1
+          replicas: 0
           updateStrategy:
             type: Recreate
           priorityClassName: cluster-low

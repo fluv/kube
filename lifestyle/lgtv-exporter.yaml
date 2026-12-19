@@ -4,7 +4,7 @@ metadata:
   name: lgtv-exporter
   namespace: lifestyle
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: lgtv-exporter
