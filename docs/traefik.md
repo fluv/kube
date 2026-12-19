@@ -5,21 +5,32 @@ Merge [kube #868](https://github.com/fluv/kube/pull/868) and
 independently. Public requests may fail while the nginx Application is
 pruned and the Traefik ServiceLB pod starts on the public node.
 
-- Check `kubectl get ingress -A` for twelve Traefik routes, nine Tailscale
+- Check `kubectl get ingress -A` for twelve Traefik Ingresses
+  (eleven from this repo plus tf2-web from tf2-server), nine Tailscale
   routes and the disabled notebook. Check both cert-manager HTTP-01 solvers.
 - Confirm the nginx controller Service is gone, Traefik includes 37.27.252.66
   and both Traefik ServiceLB pods are Ready. Check Argo CD sync and controller
   logs if nginx still holds the ports.
 - Verify HTTP redirects, valid HTTPS, and a Basic challenge for unauthenticated
-  MCP requests. Check all six with authenticated clients including long streams.
+  MCP requests. All six MCP deployments were paused at cutover planning.
+  Keep them paused. With empty services enabled, test the anonymous 401
+  challenge now. Defer authenticated client and long stream tests until
+  each backend resumes.
   Traefik uses its native streaming and timeout defaults. The nginx 300 and
   3600 second timeout values do not translate directly. Check each auth Secret
-  contains a single htpasswd file if Traefik reports middleware errors.
+  is Opaque with a single htpasswd entry if Traefik reports middleware errors.
+  The existing `auth` key works. Traefik 3.8.1 accepts any single key for
+  [this Secret type](https://github.com/traefik/traefik/blob/v3.8.1/pkg/provider/kubernetes/crd/kubernetes.go#L1513-L1538).
 - Check printer docs separately, webhook path restrictions, and the HTTP-only
   zuzakistan.com route directly against the origin because DNS points elsewhere.
   Account for paused workloads. Keep the disabled notebook private.
 - Check certificate renewal, PodMonitor discovery and the service label on
-  Traefik metrics used by the MCP 5xx alerts.
+  Traefik metrics used by the MCP 5xx alerts. These alerts only cover
+  requests reaching a service. A missing auth Secret can prevent router
+  creation entirely. Verify the 401 challenge after credential changes.
+- After verification and the rollback window, check for any remaining
+  resources and owners in ingress-nginx. Have the operator retire the
+  namespace only once it is confirmed unused.
 
 For rollback, revert both squash merges. If Traefik still occupies the
 public ports, use the k3s HelmChartConfig to set its service.type to
@@ -30,10 +41,13 @@ HTTPS and auth again.
 
 Use the k3s Traefik installation with its Ingress and CRD providers, a
 LoadBalancer Service exposing web and websecure on 80 and 443, and
-Prometheus enabled on the metrics port (9100). The observed 3.8.1
-Deployment uses system-cluster-critical priority and has no explicit
-container resource requests. Check these settings after rebuilding a node.
-The rollback override above is temporary.
+Prometheus enabled on the named metrics container port (9100). Keep
+metrics off the public Service. The bundled controller already sets
+system-cluster-critical priority. Argo CD applies the resource bounds in
+[HelmChartConfig](../kube/traefik/helmchartconfig.yaml) through the recursive
+kube Application. Verify the k3s Helm rollout completes and the resulting
+Deployment has the configured requests and limits. Monitor throttling and
+memory after traffic moves. The rollback override above is temporary.
 
 Mastodon is currently absent and manually synced. Its chart selects only
 websecure, so plain HTTP will return 404. Before restoring it, provision
