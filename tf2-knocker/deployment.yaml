@@ -4,7 +4,7 @@ metadata:
   name: tf2-knocker
   namespace: tf2
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: tf2-knocker
