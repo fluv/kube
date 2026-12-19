@@ -14,6 +14,12 @@ select a node before provisioning storage. The retired monitoring migration
 application has no remaining manifests. Both Prometheus MCP releases clear the
 chart HTTP probes before setting TCP probes, including while scaled to zero.
 
+TF2 and Telegram Trading are paused alongside Grocy and Notebook. The TF2
+server, bot and web deployments were absent at recovery time. Argo CD skips
+their manifests and the RCON hook while paused. To resume TF2 after restoring
+its secrets, remove the directory exclusion in `apps/tf2-server.yaml` and
+restore the knocker replica. Telegram Trading has its own replica setting.
+
 The active control plane is a 2 CPU / 4 GiB Hetzner server,
 `hetz-m-4gb-hel1`. Argo CD is exposed through Tailscale at
 https://argocd.gentoo-mine.ts.net/. Reconciliation concurrency is limited to keep
