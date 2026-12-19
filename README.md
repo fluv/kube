@@ -38,6 +38,10 @@ See also [Tailscale API authentication and autoscaler bootstrap](docs/tailscale-
 for credential templates and setup.
 The topology below describes the earlier deployment.
 
+Certificate alerts distinguish missing expiry timestamps from expired certificates.
+The Telegram Trading, Botsnack and TF2 knocker availability rules check desired
+replicas so intentional pauses do not trigger outage alerts.
+
 ## Cluster overview
 
 I have two stable Kubernetes nodes at the moment.

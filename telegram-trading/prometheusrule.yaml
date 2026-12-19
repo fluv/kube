@@ -10,7 +10,9 @@ spec:
     - name: telegram-trading
       rules:
         - alert: TelegramTradingDown
-          expr: kube_deployment_status_replicas_available{namespace="telegram-trading", deployment="telegram-trading"} == 0
+          expr: >-
+            kube_deployment_status_replicas_available{namespace="telegram-trading", deployment="telegram-trading"} == 0
+            and on(namespace, deployment) kube_deployment_spec_replicas{namespace="telegram-trading", deployment="telegram-trading"} > 0
           for: 5m
           labels:
             severity: warning

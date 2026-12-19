@@ -12,6 +12,7 @@ spec:
         - alert: Tf2UnreachableWhileSleeping
           expr: >-
             kube_deployment_status_replicas_available{namespace="tf2", deployment="tf2-knocker"} == 0
+            and on(namespace, deployment) kube_deployment_spec_replicas{namespace="tf2", deployment="tf2-knocker"} > 0
             and on()
             kube_deployment_spec_replicas{namespace="tf2", deployment="tf2"} == 0
           for: 10m
@@ -26,7 +27,9 @@ spec:
               available replicas, so player connections cannot wake it.
 
         - alert: Tf2KnockerCrashLooping
-          expr: increase(kube_pod_container_status_restarts_total{namespace="tf2", container="knocker"}[1h]) > 3
+          expr: >-
+            increase(kube_pod_container_status_restarts_total{namespace="tf2", container="knocker"}[1h]) > 3
+            and on(namespace) kube_deployment_spec_replicas{namespace="tf2", deployment="tf2-knocker"} > 0
           for: 5m
           labels:
             severity: warning
