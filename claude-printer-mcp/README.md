@@ -31,8 +31,8 @@ htpasswd -nbB <username> <password> | \
 
 - The `ghcr.io/fluv/printer-mcp` package must be public for the cluster
   to pull it without an `imagePullSecret`.
-- The `basic-auth` secret described above must exist; without it the
-  ingress returns 503 instead of 401.
+- The `basic-auth` Secret must exist for Traefik to load `mcp-auth`. A missing
+  Secret can leave the router unavailable. Check Traefik logs.
 
 ## Endpoints
 

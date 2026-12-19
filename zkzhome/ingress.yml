@@ -5,8 +5,10 @@ metadata:
   name: zuzakistan
   namespace: zkzhome
   # cert-manager not enabled for now
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: zuzakistan.com
       http:

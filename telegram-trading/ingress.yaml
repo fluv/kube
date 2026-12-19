@@ -5,8 +5,12 @@ metadata:
   namespace: telegram-trading
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
+    traefik.ingress.kubernetes.io/router.middlewares: telegram-trading-redirect-https@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: trading.k3s.fluv.net
       http:

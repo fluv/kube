@@ -1,0 +1,50 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: traefik
+  namespace: kube-system
+  labels:
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: traefik
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: traefik-scrape
+  namespace: kube-system
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: traefik-scrape
+      rules:
+        - alert: TraefikMetricsUnavailable
+          # kubectl explain podmonitor.spec.jobLabel documents the default
+          # as <PodMonitor namespace>/<PodMonitor name> when jobLabel is unset.
+          expr: absent(up{job="kube-system/traefik"} == 1)
+          for: 15m
+          labels:
+            severity: warning
+            component: traefik
+          annotations:
+            summary: No healthy Traefik scrape target for 15 minutes
+            description: Check the Traefik pods and PodMonitor discovery. MCP 5xx alerts depend on these metrics.
+        - alert: TraefikPublicAddressMissing
+          expr: |
+            absent(
+              kube_service_status_load_balancer_ingress{namespace="kube-system",service="traefik",ip="37.27.252.66"}
+              or kube_service_status_load_balancer_ingress{exported_namespace="kube-system",exported_service="traefik",ip="37.27.252.66"}
+            )
+          for: 15m
+          labels:
+            severity: warning
+            component: traefik
+          annotations:
+            summary: Traefik has not advertised the public address for 15 minutes
+            description: Check ServiceLB scheduling on the public node, port conflicts and kube-state-metrics.

@@ -3,14 +3,15 @@ kind: Ingress
 metadata:
   name: printer-mcp-docs
   namespace: claude-printer-mcp
+  # The printer app looks up /docs/{token}.pdf by a random UUID. Possession
+  # of the URL grants access, so Traefik leaves this route outside Basic Auth.
   annotations:
-    # /docs is intentionally unauthenticated — the UUID token in the path is
-    # the capability. Basic auth is on the sibling ingress covering /mcp and
-    # /healthz; split ingress is the standard nginx-ingress pattern for
-    # per-path auth overrides on the same hostname.
-    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
+    traefik.ingress.kubernetes.io/router.middlewares: claude-printer-mcp-redirect-https@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: printer.mcp.k3s.fluv.net
       http:

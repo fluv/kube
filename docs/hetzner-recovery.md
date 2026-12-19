@@ -32,7 +32,6 @@ security boundary, as specified by the existing authentication configuration.
   cluster owner; the new standalone claim names end in `-local` so Argo can create
   them without attempting to mutate immutable storage classes. There is no data
   migration or backup requirement for these discarded fresh-cluster volumes.
-- NGINX's CPU request is 50m rather than 100m; its memory request stays 90Mi.
 
 ## Handoff after merge
 

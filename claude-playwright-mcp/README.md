@@ -7,13 +7,13 @@ edge node.
 
 ## Ingress auth
 
-The ingress uses nginx basic-auth (same pattern as `claude-grocy` and
+The ingress uses Traefik’s `mcp-auth` middleware (same pattern as `claude-grocy` and
 `claude-waitrose-mcp`). Kubernetes readiness/liveness probes hit the pod
 directly and are unaffected.
 
 ## Secrets (created out-of-band by Douglas)
 
-**`basic-auth`** — nginx ingress credential (must exist before the deployment
+**`basic-auth`** — Traefik Basic Auth credential (must exist before the deployment
 is reachable):
 
 ```bash
@@ -67,14 +67,13 @@ Sites served on non-standard ports (e.g. 8080) will be unreachable from this pod
 
 ## Lock-out recovery
 
-If the `basic-auth` Secret is missing or misconfigured, temporarily remove
-the auth annotations from the live ingress:
+Keep both the HTTPS redirect and `mcp-auth` attached. If Traefik cannot
+load the Secret, the router may be unavailable. Check the Traefik logs
+and the `mcp-auth` reference in `claude-playwright-mcp`.
 
-```bash
-kubectl -n claude-playwright-mcp annotate ingress playwright-mcp \
-  nginx.ingress.kubernetes.io/auth-type- \
-  nginx.ingress.kubernetes.io/auth-secret- \
-  nginx.ingress.kubernetes.io/auth-realm-
-```
-
-Pause Argo CD auto-sync on the Application first.
+Restore the namespace’s `basic-auth` Secret from the credential store.
+For a missing Secret, use the creation instructions above. For an existing
+Secret, replace its single `auth` entry with the correct htpasswd data
+through the same out-of-band process. Update the connector if credentials
+changed. Verify that anonymous HTTPS requests to `/mcp` receive a 401
+challenge and the authenticated connector works.

@@ -5,14 +5,14 @@ metadata:
   namespace: claude-grocy
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
-    nginx.ingress.kubernetes.io/auth-type: basic
-    nginx.ingress.kubernetes.io/auth-secret: basic-auth
-    nginx.ingress.kubernetes.io/auth-realm: "Authentication Required"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    traefik.ingress.kubernetes.io/router.entrypoints: >-
+      web,
+      websecure
+    traefik.ingress.kubernetes.io/router.middlewares: >-
+      claude-grocy-redirect-https@kubernetescrd,
+      claude-grocy-mcp-auth@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: grocy.mcp.k3s.fluv.net
       http:

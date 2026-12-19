@@ -13,7 +13,7 @@ in via `WAITROSE_USERNAME` / `WAITROSE_PASSWORD` at startup.
 
 ## Ingress auth
 
-The ingress uses nginx basic-auth (matching `claude-grocy` and
+The ingress uses Traefik’s `mcp-auth` middleware (matching `claude-grocy` and
 `claude-vestibule`). All paths — including `/healthz` — require credentials.
 Kubernetes readiness/liveness probes are unaffected because they hit the pod
 directly via the service IP, not through the ingress.
@@ -23,7 +23,7 @@ directly via the service IP, not through the ingress.
 Two Secrets in the `claude-waitrose-mcp` namespace. Neither is committed to
 this repo.
 
-**`basic-auth`** — nginx ingress credential:
+**`basic-auth`** — Traefik Basic Auth credential:
 
 ```bash
 htpasswd -c -B /tmp/claude/auth claude
@@ -49,18 +49,16 @@ show `[INIT] Authenticated as <email>` on success.
 
 ## Lock-out recovery
 
-If the `basic-auth` Secret is missing or misconfigured and you can't reach
-the MCP, temporarily remove the auth annotations from the live ingress:
+Keep both the HTTPS redirect and `mcp-auth` attached. If Traefik cannot
+load the Secret, the router may be unavailable. Check the Traefik logs
+and the `mcp-auth` reference in `claude-waitrose-mcp`.
 
-```bash
-kubectl -n claude-waitrose-mcp annotate ingress waitrose-mcp \
-  nginx.ingress.kubernetes.io/auth-type- \
-  nginx.ingress.kubernetes.io/auth-secret- \
-  nginx.ingress.kubernetes.io/auth-realm-
-```
-
-Pause Argo CD auto-sync on the Application first — otherwise it re-applies
-the annotations within a minute.
+Restore the namespace’s `basic-auth` Secret from the credential store.
+For a missing Secret, use the creation instructions above. For an existing
+Secret, replace its single `auth` entry with the correct htpasswd data
+through the same out-of-band process. Update the connector if credentials
+changed. Verify that anonymous HTTPS requests to `/mcp` receive a 401
+challenge and the authenticated connector works.
 
 ## Prerequisites before this app will run
 

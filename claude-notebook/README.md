@@ -23,20 +23,16 @@ layer — overlapping writers during cutover would corrupt the JSONL.
 |---|---|---|
 | `NOTEBOOK_SENSITIVE_DEFAULT` | *(unset)* | When set to `exclude`, entries whose content contains `"exportable": false` are hidden from bare `get` and `search` calls. Pass `include_sensitive: true` per-call to override. Any other value (including unset) includes all entries. |
 
-## Ingress basic auth
+## Access
 
-Unlike `claude-asda-mcp` and `claude-waitrose-mcp` (where the upstream
-data is public), the notebook holds personal notes — appended content
-is sensitive by default. The ingress is gated with basic auth.
+The public Ingress is disabled. The Tailscale Ingress exposes only
+`/mcp` to authorized tailnet clients. This deployment does not require
+`notebook-auth`.
 
-The `notebook-auth` Secret (`htpasswd` format) is applied out-of-band;
-it is NOT committed to this repo. Provision it manually before the
-first deploy:
-
-```
-htpasswd -nbB <user> <password> > /tmp/auth
-kubectl -n claude-notebook create secret generic notebook-auth --from-file=auth=/tmp/auth
-```
+Before any public reactivation, resolve TLS renewal (#814), provision the
+`notebook-auth` htpasswd Secret out of band, and attach the HTTPS redirect
+followed by the Traefik `mcp-auth` middleware backed by that Secret.
+Changing the class alone would expose the notebook without authentication.
 
 ## Prerequisites before this app will run
 
@@ -46,9 +42,8 @@ kubectl -n claude-notebook create secret generic notebook-auth --from-file=auth=
   still private when the first image is pushed, set the package to
   public explicitly (GitHub → Packages → *notebook* → Package settings
   → Change visibility → Public).
-- The `notebook-auth` Secret must exist in the namespace (see above).
 
 ## Endpoints
 
-- `https://notebook.mcp.k3s.fluv.net/mcp` — MCP streamable HTTP endpoint.
-- `https://notebook.mcp.k3s.fluv.net/healthz` — liveness endpoint.
+- Use the HTTPS address reported by `kubectl -n claude-notebook get ingress notebook-ts` with path `/mcp`.
+- The liveness path `/healthz` is internal.

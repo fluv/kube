@@ -59,7 +59,7 @@ credentials live in the cluster's secret store and nowhere else.
 
 ### 2. Apply the `vestibule-mcp-auth` Secret (ingress basic auth)
 
-The MCP ingress is gated by ingress-nginx basic auth, matching the
+The MCP ingress is gated by Traefik’s `mcp-auth` middleware, matching the
 pattern used by `claude-grocy`. The Secret is a standard htpasswd and
 is **not** committed to this repo. Create it out-of-band:
 
