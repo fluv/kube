@@ -15,7 +15,9 @@ https://argocd.gentoo-mine.ts.net/. Reconciliation concurrency is limited to kee
 the Kubernetes API responsive. Botsnack, the descheduler and the cloud controller
 remain paused; Pending workloads are expected until capacity and secrets are ready.
 
-Longhorn is retired from the desired configuration. Fresh, explicitly named
+Longhorn is retired from the desired configuration. Grafana's PostgreSQL cluster
+explicitly requests 10 GiB Hetzner block volumes through `hcloud-volumes`, rather
+than inheriting a default storage class. Fresh, explicitly named
 `local-path` claims replace its empty volumes. Local-path data belongs to the
 node and does not replicate or follow workloads to another node. Hetzner block
 storage remains available as an explicit option once cloud credentials are ready.
