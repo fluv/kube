@@ -3,6 +3,7 @@ kind: Ingress
 metadata:
   name: printer-mcp-docs
   namespace: claude-printer-mcp
+  # The path token grants access to /docs. Only the sibling Ingress uses Basic Auth.
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: >-
       web,

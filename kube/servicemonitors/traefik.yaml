@@ -12,3 +12,23 @@ spec:
   podMetricsEndpoints:
     - port: metrics
       interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: traefik-scrape
+  namespace: kube-system
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: traefik-scrape
+      rules:
+        - alert: TraefikMetricsUnavailable
+          expr: absent(up{job="kube-system/traefik"} == 1)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: No healthy Traefik scrape target for 15 minutes
+            description: Check the Traefik pods and PodMonitor discovery. MCP 5xx alerts depend on these metrics.

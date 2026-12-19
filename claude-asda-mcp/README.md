@@ -9,10 +9,10 @@ Tools exposed: `search_products`, `get_products_by_cin`, `browse_products`.
 All anonymous — Asda's Algolia search key is a public-facing client key
 embedded in their frontend JS.
 
-## No ingress basic auth
+## Ingress authentication
 
-Like `claude-waitrose-mcp`, this ingress is unauthenticated — the upstream
-data is public and there is no write surface to gate.
+The upstream product data is public. Traefik protects the MCP endpoint
+with the `mcp-auth` middleware and the namespace’s `asda-mcp-auth` Secret.
 
 ## Prerequisites before this app will run
 
