@@ -11,15 +11,16 @@ spec:
       rules:
         - alert: CertManagerCertificateExpiring
           expr: |
-            certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 24 * 3600
+            (certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 24 * 3600)
+            and certmanager_certificate_expiration_timestamp_seconds > time()
           for: 10m
           labels:
             severity: warning
             component: cert-manager
           annotations:
-            summary: "Certificate {{ $labels.name }} in {{ $labels.namespace }} expires in under 14 days"
+            summary: "Certificate {{ $labels.name }} in {{ $labels.exported_namespace }} expires in under 14 days"
             description: >-
-              The certificate {{ $labels.name }} in namespace {{ $labels.namespace }}
+              The certificate {{ $labels.name }} in namespace {{ $labels.exported_namespace }}
               expires in less than 14 days and has not been renewed. cert-manager retries
               renewal on a backoff, but a stuck challenge means it cannot complete. Check
               the Order/Challenge for this certificate. This is the alert that would have
@@ -27,15 +28,26 @@ spec:
               than after certs had already expired.
         - alert: CertManagerCertificateExpired
           expr: |
-            certmanager_certificate_expiration_timestamp_seconds - time() < 0
+            (certmanager_certificate_expiration_timestamp_seconds > 0) and certmanager_certificate_expiration_timestamp_seconds <= time()
           for: 10m
           labels:
             severity: critical
             component: cert-manager
           annotations:
-            summary: "Certificate {{ $labels.name }} in {{ $labels.namespace }} has EXPIRED"
+            summary: "Certificate {{ $labels.name }} in {{ $labels.exported_namespace }} has EXPIRED"
             description: >-
-              The certificate {{ $labels.name }} in namespace {{ $labels.namespace }} is
+              The certificate {{ $labels.name }} in namespace {{ $labels.exported_namespace }} is
               already past its notAfter date. Any service served by this certificate will
               fail TLS validation. Investigate the renewal immediately — see fluv/kube#814
               for the port-80 root cause of the August 2026 outage.
+        - alert: CertManagerCertificateUnissued
+          expr: certmanager_certificate_expiration_timestamp_seconds == 0
+          for: 10m
+          labels:
+            severity: critical
+            component: cert-manager
+          annotations:
+            summary: "Certificate {{ $labels.name }} in {{ $labels.exported_namespace }} has no expiry timestamp"
+            description: >-
+              No certificate expiry has been recorded for 10 minutes. Check the
+              Certificate, Order and Challenge for issuance or validation failures.
