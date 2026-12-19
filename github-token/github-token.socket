@@ -1,0 +1,8 @@
+[Socket]
+ListenStream=/run/github-token.sock
+SocketUser=codex
+SocketMode=0600
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

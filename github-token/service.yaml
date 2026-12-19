@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: github-token
+  annotations:
+    tailscale.com/hostname: github-token
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector: {app: github-token}
+  ports:
+  - port: 443
+    targetPort: 8443
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-token
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: github-token}
+  template:
+    metadata:
+      labels: {app: github-token}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: broker
+        image: node:22-alpine
+        command: [node, /app/broker.js]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        resources:
+          requests: {cpu: 10m, memory: 48Mi}
+          limits: {memory: 128Mi}
+        volumeMounts:
+        - {name: app, mountPath: /app, readOnly: true}
+        - {name: keys, mountPath: /keys, readOnly: true}
+      volumes:
+      - name: app
+        configMap: {name: broker}
+      - name: keys
+        secret:
+          secretName: broker
+          defaultMode: 0440

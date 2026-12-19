@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: github-token
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/fluv/kube.git
+    targetRevision: HEAD
+    path: github-token
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: github-token
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions: [CreateNamespace=true]

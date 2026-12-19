@@ -1,0 +1,10 @@
+[Service]
+StandardInput=socket
+StandardOutput=socket
+DynamicUser=yes
+ProtectHome=yes
+ProtectSystem=strict
+LoadCredential=ca:/etc/github-token/ca.crt
+LoadCredential=cert:/etc/github-token/codex.crt
+LoadCredential=key:/etc/github-token/codex.key
+ExecStart=/usr/bin/curl -q --silent --fail --noproxy * --max-time 15 --cacert %d/ca --cert %d/cert --key %d/key -X POST https://github-token.gentoo-mine.ts.net/token

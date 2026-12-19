@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+GH_TOKEN=$(python3 - <<'PY'
+import socket
+with socket.socket(socket.AF_UNIX) as s:
+    s.settimeout(20)
+    s.connect('/run/github-token.sock')
+    line = s.makefile('rb').readline()
+    if not line.endswith(b'\n') or not line.strip():
+        raise SystemExit('GitHub token unavailable')
+    print(line.decode().strip())
+PY
+)
+export GH_TOKEN
+exec gh "$@"
