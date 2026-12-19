@@ -5,6 +5,15 @@ metadata:
   namespace: kube-system
 spec:
   values:
+    metrics:
+      prometheus:
+        entryPoint: metrics
+        addServicesLabels: true
+    ports:
+      metrics:
+        port: 9100
+        expose:
+          default: false
     resources:
       requests:
         cpu: 50m

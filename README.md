@@ -2,7 +2,7 @@ This repository contains the configuration for my personal Kubernetes cluster.
 
 ## Getting this running
 To bootstrap anew:
-1. provision a [k3s](https://k3s.io/) cluster with bundled Traefik enabled
+1. for a fresh [k3s](https://k3s.io/) install, keep Traefik enabled, pass `--disable=coredns` and run `kubectl apply -f kube/coredns/` before installing Argo CD
 2. install [Argo CD](https://argo-cd.readthedocs.io/en/stable/getting_started/)
 3. sign in and click "new app" then "edit as YAML"
 4. paste in the contents of [apps.yaml](apps/apps.yaml)
@@ -80,9 +80,9 @@ in the future. It also came bundled with some integrations out the box that made
 my life easier.
 
 The recovery cluster runs both the bundled CoreDNS Deployment and the
-DaemonSet managed by Argo CD under `kube/coredns/`. For a fresh install,
-choose one CoreDNS owner. Use `--disable=coredns` only if provisioning
-replacement DNS as part of bootstrap. See the [recovery notes](docs/hetzner-recovery.md).
+DaemonSet managed by Argo CD under `kube/coredns/`. The fresh-install steps above use only the
+repo-managed DNS resources. Avoid changing DNS on a running cluster
+as part of the ingress cutover. See the [recovery notes](docs/hetzner-recovery.md).
 
 We&rsquo;re running [**Argo CD**](https://argo-cd.readthedocs.io/en/stable/),
 which is used to facilitate &ldquo;declarative GitOps&rdquo;: when you push

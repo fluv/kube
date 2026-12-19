@@ -30,7 +30,9 @@ pruned and the Traefik ServiceLB pod starts on the public node.
   creation entirely. Verify the 401 challenge after credential changes.
 - After verification and the rollback window, check for any remaining
   resources and owners in ingress-nginx. Have the operator retire the
-  namespace only once it is confirmed unused.
+  namespace only once it is confirmed unused. Keep ingress-nginx in the
+  ingress AppProject destinations until the Application finalizer finishes
+  and its Service is gone. Remove the destination with namespace cleanup.
 
 For rollback, revert both merges while retaining the Traefik HelmChartConfig
 with a temporary `service.spec.type: ClusterIP` setting nested under
