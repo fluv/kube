@@ -2,7 +2,7 @@ This repository contains the configuration for my personal Kubernetes cluster.
 
 ## Getting this running
 To bootstrap anew:
-1. provision a cluster (I used [k3s](https://k3s.io/) with `--disable=traefik`)
+1. provision a cluster (I used [k3s](https://k3s.io/))
 2. install [Argo CD](https://argo-cd.readthedocs.io/en/stable/getting_started/)
 3. sign in and click "new app" then "edit as YAML"
 4. paste in the contents of [apps.yaml](apps/apps.yaml)
@@ -59,7 +59,6 @@ the cluster datastore. The `saraneth` node has a
 `CriticalAddonsOnly=true:PreferNoSchedule` taint to try and push as much work
 onto the Raspberry Pi as possible; the VPS&rsquo;s job is to run the control plane
 and serve the ingress traffic to the outside world.
-Ingress-nginx is pinned to `saraneth` via a nodeSelector.
 
 As the VPS runs non-Kubernetes services alongside k3s, kubelet resource
 reservations are configured manually on `saraneth` to prevent Kubernetes from
@@ -80,10 +79,10 @@ I could feasibly run it on any hardware I might want to extend this cluster to
 in the future. It also came bundled with some integrations out the box that made
 my life easier.
 
-k3s is installed with `--disable=coredns` and `--disable=traefik`. CoreDNS is
+k3s is installed with `--disable=coredns`. CoreDNS is
 fully managed in this repo under `kube/coredns/` (ConfigMap, ServiceAccount,
 RBAC, DaemonSet, and Service) and deployed by Argo CD — not by the k3s addon
-system. Traefik is replaced by Ingress-Nginx (see below).
+system.
 
 We&rsquo;re running [**Argo CD**](https://argo-cd.readthedocs.io/en/stable/),
 which is used to facilitate &ldquo;declarative GitOps&rdquo;: when you push
@@ -91,12 +90,10 @@ some YAML code to this repository, Argo CD will notice the change and will take
 action to make sure the state of the Kubernetes cluster aligns with the code
 you wrote.
 
-We are using [**Ingress-Nginx**](https://kubernetes.github.io/ingress-nginx/) and
-[**cert-manager**](https://cert-manager.io/) to expose our HTTP/HTTPS services to
-the outside world. As we&rsquo;re using this instead of Traefik, the ingress
-controller that is bundled with k3s, we can install k3s with the
-`--disable=traefik` flag to save some overhead. I chose to use Ingress-Nginx as
-I was already familiar with it.
+The k3s Traefik controller handles public Ingress resources. Keep its Kubernetes
+Ingress and CRD providers enabled for routing and namespace-local middleware.
+Both cert-manager HTTP-01 issuers use the traefik class. Private services use
+the Tailscale operator. See [the cutover guide](docs/traefik.md).
 
 Small single-node workloads use the k3s **local-path provisioner**. Cloud-backed
 workloads explicitly request `hcloud-volumes`. Longhorn is no longer installed by
@@ -247,7 +244,7 @@ As such:
   from over-scheduling
 * two custom PriorityClasses control which workloads actually get resources on
   the VPS during a Pi outage: `cluster-critical` (value 1000000) for services
-  like Mastodon, Argo CD, cert-manager and ingress-nginx, and
+  like Mastodon, Argo CD, cert-manager and Traefik, and
   `cluster-low` (value 100, global default) for everything else. When the VPS
   runs low on memory, low-priority pods are preempted to make room for critical
   ones

@@ -90,7 +90,8 @@ spec:
         ingress:
           annotations:
             cert-manager.io/cluster-issuer: "letsencrypt-production"
-          ingressClassName: nginx
+            traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          ingressClassName: traefik
           hosts:
             - host: mastodon.zuzakistan.com
               paths:
