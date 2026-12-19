@@ -23,10 +23,10 @@ spec:
   smartShutdownTimeout: 30
   monitoring:
     enablePodMonitor: true
-  # The primary refuses to start on CNPG's WAL free-space guard. The hcloud
-  # volume below the PVC floors at 10Gi, so the 1Gi request could not give the
-  # filesystem enough room for WAL plus data. 12Gi clears the floor, forces a
-  # real CSI resize, and leaves roughly 10Gi free for a sub-1Gi database.
-  # See #841.
+  # Request 10Gi explicitly for each new Hetzner-backed database volume,
+  # rather than inheriting the retired default class. Existing bound volumes
+  # cannot be shrunk; recreate only the unbound Longhorn bootstrap claim.
   storage:
-    size: 12Gi
+    # Never inherit a default class left behind by a retired provisioner.
+    storageClass: hcloud-volumes
+    size: 10Gi
