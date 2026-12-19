@@ -9,6 +9,11 @@ To bootstrap anew:
 
 ## Current recovery deployment
 
+Wiki deployments and their local-path claims sync together so the scheduler can
+select a node before provisioning storage. The retired monitoring migration
+application has no remaining manifests. Both Prometheus MCP releases clear the
+chart HTTP probes before setting TCP probes, including while scaled to zero.
+
 TF2 and Telegram Trading are paused alongside Grocy and Notebook. The TF2
 server, bot and web deployments were absent at recovery time. Argo CD skips
 their manifests and the RCON hook while paused. To resume TF2 after restoring
