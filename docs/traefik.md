@@ -34,7 +34,7 @@ pruned and the Traefik ServiceLB pod starts on the public node.
 
 For rollback, revert both merges while retaining the Traefik HelmChartConfig
 with a temporary `service.spec.type: ClusterIP` setting nested under
-`service` and `spec` in valuesContent. Keep that override while nginx needs
+`service` and `spec` in `spec.values`. Keep that override while nginx needs
 the public ports. [Chart v40 and later](https://docs.k3s.io/networking/networking-services)
 ignore the old `service.type` key. Verify nginx ServiceLB schedules on the public node and test
 HTTPS and auth again.
