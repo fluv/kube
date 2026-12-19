@@ -5,24 +5,10 @@ metadata:
   namespace: claude-printer-mcp
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
-    # Basic auth gates the surface: the tool drives a physical printer, so the
-    # endpoint must not be open to anyone who finds the hostname.
-    nginx.ingress.kubernetes.io/auth-type: basic
-    nginx.ingress.kubernetes.io/auth-secret: basic-auth
-    nginx.ingress.kubernetes.io/auth-realm: "Authentication Required"
-    # Long timeouts because print_latex blocks until page 1 has physically left
-    # the printer (warm-up + first-page eject can be ~10s), and watch_page
-    # blocks waiting for each subsequent page. 3600s is the same generous bound
-    # claude-grocy uses; tightening can wait until the v1 implementation gives
-    # us real numbers.
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
-    # Streaming responses (MCP streamable-HTTP transport) require buffering off
-    # so per-page reveals reach the client without being held in the nginx
-    # buffer.
-    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: claude-printer-mcp-redirect-https@kubernetescrd,claude-printer-mcp-mcp-auth@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: printer.mcp.k3s.fluv.net
       http:

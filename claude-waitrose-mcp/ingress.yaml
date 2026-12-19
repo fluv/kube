@@ -5,16 +5,10 @@ metadata:
   namespace: claude-waitrose-mcp
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-production
-    nginx.ingress.kubernetes.io/auth-type: basic
-    nginx.ingress.kubernetes.io/auth-secret: basic-auth
-    nginx.ingress.kubernetes.io/auth-realm: "Authentication Required"
-    # Streamable HTTP MCP needs chunked responses unbuffered and longer
-    # read/write timeouts. Same pattern as claude-vestibule and claude-grocy.
-    nginx.ingress.kubernetes.io/proxy-buffering: "off"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: claude-waitrose-mcp-redirect-https@kubernetescrd,claude-waitrose-mcp-mcp-auth@kubernetescrd
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: waitrose.mcp.k3s.fluv.net
       http:
