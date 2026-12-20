@@ -30,8 +30,9 @@ The public Ingress is disabled. The Tailscale Ingress exposes only
 `notebook-auth`.
 
 Before any public reactivation, resolve TLS renewal (#814), provision the
-`notebook-auth` htpasswd Secret out of band, and attach the HTTPS redirect
-followed by the Traefik `mcp-auth` middleware backed by that Secret.
+`notebook-auth` htpasswd Secret out of band, and attach the Traefik
+`mcp-auth` middleware backed by that Secret. The public Traefik entrypoint
+handles the HTTP-to-HTTPS redirect.
 Changing the class alone would expose the notebook without authentication.
 
 ## Prerequisites before this app will run

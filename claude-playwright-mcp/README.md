@@ -67,9 +67,10 @@ Sites served on non-standard ports (e.g. 8080) will be unreachable from this pod
 
 ## Lock-out recovery
 
-Keep both the HTTPS redirect and `mcp-auth` attached. If Traefik cannot
-load the Secret, the router may be unavailable. Check the Traefik logs
-and the `mcp-auth` reference in `claude-playwright-mcp`.
+Keep `mcp-auth` attached to the HTTPRoute. Traefik's public entrypoint
+handles the HTTP-to-HTTPS redirect. If Traefik cannot load the Secret, the
+router may be unavailable. Check the Traefik logs and the `mcp-auth`
+reference in `claude-playwright-mcp`.
 
 Restore the namespace’s `basic-auth` Secret from the credential store.
 For a missing Secret, use the creation instructions above. For an existing

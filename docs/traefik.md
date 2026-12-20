@@ -86,9 +86,10 @@ the TF2 PR. The TF2 listener can wait for its ReferenceGrant while the other
 listeners serve traffic. If the TF2 PR lands first, its route waits for the
 Gateway after Argo CD prunes its old Ingress.
 
-After the merge, check Argo CD at the merged revision, the shared Gateway and
-listeners for Programmed and ResolvedRefs, and each route for Accepted and
-ResolvedRefs. Compare existing certificate serials and renewal times and check
+After the merge, check Argo CD at the merged revision. Using an operator
+identity with Gateway API read access, check the shared Gateway and listeners
+for Programmed and ResolvedRefs, and each route for Accepted and ResolvedRefs.
+Compare existing certificate serials and renewal times and check
 the standalone Certificates are Ready. Test HTTP redirects, HTTPS, webhook path
 restrictions, MCP authentication and unauthenticated printer docs. Paused
 backends may be unavailable even when their routes and certificates are ready.

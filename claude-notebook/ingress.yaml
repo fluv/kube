@@ -8,7 +8,7 @@ metadata:
 spec:
   # Keep public access disabled. Use tailscale-ingress.yaml for Open WebUI.
   # Before any public reactivation, resolve TLS renewal (#814), configure
-  # Traefik HTTPS redirection and mcp-auth backed by notebook-auth, then
+  # mcp-auth backed by notebook-auth, then
   # switch the class to traefik. Changing the class alone would expose MCP.
   ingressClassName: disabled
   rules:
