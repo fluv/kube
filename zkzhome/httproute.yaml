@@ -1,0 +1,34 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: zkzhome
+  namespace: zkzhome
+spec:
+  parentRefs:
+    - name: zkzhome
+      sectionName: https
+  hostnames:
+    - zuzakistan.com
+  rules:
+    - backendRefs:
+        - name: zkzhome
+          port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: zkzhome-redirect
+  namespace: zkzhome
+spec:
+  parentRefs:
+    - name: zkzhome
+      sectionName: http
+  hostnames:
+    - zuzakistan.com
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            port: 443
+            statusCode: 301

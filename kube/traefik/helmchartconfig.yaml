@@ -5,6 +5,14 @@ metadata:
   namespace: kube-system
 spec:
   values:
+    providers:
+      kubernetesGateway:
+        enabled: true
+        gatewayClass: traefik-public
+    gateway:
+      enabled: false
+    gatewayClass:
+      enabled: false
     metrics:
       prometheus:
         entryPoint: metrics

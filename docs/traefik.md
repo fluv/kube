@@ -5,7 +5,7 @@ Merge [kube #868](https://github.com/fluv/kube/pull/868) and
 independently. Public requests may fail while the nginx Application is
 pruned and the Traefik ServiceLB pod starts on the public node.
 
-- Check `kubectl get ingress -A` for twelve Traefik Ingresses
+- At the original cutover, check `kubectl get ingress -A` for twelve Traefik Ingresses
   (eleven from this repo plus tf2-web from tf2-server), nine Tailscale
   routes and the disabled notebook. Check both cert-manager HTTP-01 solvers.
 - Confirm the nginx controller Service is gone, Traefik includes 37.27.252.66
@@ -21,13 +21,8 @@ pruned and the Traefik ServiceLB pod starts on the public node.
   is Opaque with a single htpasswd entry if Traefik reports middleware errors.
   The existing `auth` key works. Traefik 3.8.1 accepts any single key for
   [this Secret type](https://github.com/traefik/traefik/blob/v3.8.1/pkg/provider/kubernetes/crd/kubernetes.go#L1513-L1538).
-- Check printer docs separately, webhook path restrictions, and the
-  zuzakistan.com route. Before enabling its TLS Ingress, verify port 80
-  reaches Traefik on each published A and AAAA record. Remove stale or
-  unreachable AAAA records before rollout if they cannot be fixed. The
-  site redirects HTTP to HTTPS, while the separate HTTP-01 solver route
-  needs port 80 for issuance and renewal.
-  Account for paused workloads. Keep the disabled notebook private.
+- Check printer docs and webhook path restrictions separately. Account
+  for paused workloads and keep the disabled notebook private.
 - Check certificate renewal, PodMonitor discovery and the service label on
   Traefik metrics used by the MCP 5xx alerts. These alerts only cover
   requests reaching a service. A missing auth Secret can prevent router
@@ -52,7 +47,7 @@ local chart overrides. Before sync, check for an existing HelmChartConfig
 named traefik in kube-system. If present, reconcile its values with the
 Git manifest and retain a single owner for that object.
 
-Use the k3s Traefik installation with its Ingress and CRD providers, a
+Use the k3s Traefik installation with its Ingress, Gateway API and CRD providers, a
 LoadBalancer Service exposing web and websecure on 80 and 443, and
 Prometheus enabled on the named metrics container port (9100). Keep
 metrics off the public Service. The bundled controller already sets
@@ -66,3 +61,23 @@ restarts under load and adjust these overrides accordingly. The rollback overrid
 Mastodon is currently absent and manually synced. Its chart selects only
 websecure, so plain HTTP will return 404. Before restoring it, provision
 redirect-https in its namespace and attach it to both entrypoints.
+
+
+## Zkzhome Gateway cutover
+
+The k3s Gateway API CRDs support the `traefik-public` GatewayClass and
+the Gateway and HTTPRoutes in `zkzhome/`. After sync, run
+`kubectl get gatewayclass traefik-public` and
+`kubectl -n zkzhome get gateway,httproute,certificate`. Check
+`Accepted` on the class and routes, `Programmed` on the Gateway,
+`ResolvedRefs` on the routes, and `Ready` on the Certificate.
+Confirm HTTPS returns 200 for `/about` and HTTP redirects to HTTPS.
+
+The standalone Certificate renews the existing `zuzakistan-com-tls`
+Secret. The old Certificate has an Ingress owner reference and is
+garbage-collected when that Ingress is pruned. Check that only the
+standalone Certificate remains after sync. Certificate renewal uses a
+temporary HTTP-01 Ingress on class `traefik`. Keep public port 80
+reachable at each published A and AAAA address and verify the next renewal.
+
+Revert the Gateway cutover commit to restore the Ingress.
