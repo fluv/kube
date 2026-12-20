@@ -1,9 +1,10 @@
-# Direct Traefik cutover
+# Traefik public routing
 
-Merge [kube #868](https://github.com/fluv/kube/pull/868) and
-[tf2-server #60](https://github.com/fluv/tf2-server/pull/60) together. Argo CD updates each app
-independently. Public requests may fail while the nginx Application is
-pruned and the Traefik ServiceLB pod starts on the public node.
+## Original ingress-controller cutover
+
+[The controller cutover](https://github.com/fluv/kube/pull/868) moved the
+public entrypoints from ingress-nginx to Traefik. The shared Gateway migration
+below replaces the remaining public Ingresses, including TF2's.
 
 - At the original cutover, check `kubectl get ingress -A` for twelve Traefik Ingresses
   (eleven from this repo plus tf2-web from tf2-server), nine Tailscale
@@ -58,9 +59,9 @@ Deployment has the configured requests and limits. The resource values are initi
 before public traffic moved. Check throttling, latency, memory peaks and
 restarts under load and adjust these overrides accordingly. The rollback override above is temporary.
 
-Mastodon is currently absent and manually synced. Its chart selects only
-websecure, so plain HTTP will return 404. Before restoring it, provision
-redirect-https in its namespace and attach it to both entrypoints.
+Mastodon is currently absent and manually synced. Its chart uses the websecure
+entrypoint for its Ingress. The shared entrypoint redirect covers plain HTTP
+when the app returns.
 
 ## Shared public Gateway
 
