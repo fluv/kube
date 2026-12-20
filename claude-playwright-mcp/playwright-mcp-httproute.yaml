@@ -24,26 +24,3 @@ spec:
       backendRefs:
         - name: playwright-mcp
           port: 8931
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: playwright-mcp-redirect
-  namespace: claude-playwright-mcp
-spec:
-  parentRefs:
-    - name: public
-      namespace: kube-system
-      sectionName: playwright-mcp-http
-  hostnames:
-    - playwright.mcp.k3s.fluv.net
-  rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /mcp
-      filters:
-        - type: RequestRedirect
-          requestRedirect:
-            scheme: https
-            statusCode: 308

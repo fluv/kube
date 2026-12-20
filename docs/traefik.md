@@ -64,11 +64,13 @@ redirect-https in its namespace and attach it to both entrypoints.
 
 ## Shared public Gateway
 
-The cluster's [public Gateway](../kube/traefik/public-gateway.yaml) listens on
-Traefik's web and websecure entrypoints. Each hostname's listeners accept
-HTTPRoutes from that app's namespace. The app's HTTPRoutes define the allowed
-paths, backends and HTTP redirects. Basic Auth stays in the app namespace and is
-attached to protected paths using a Traefik Middleware filter.
+The cluster's [public Gateway](../kube/traefik/public-gateway.yaml) uses
+Traefik's websecure entrypoint. Each hostname's listener accepts HTTPRoutes from
+that app's namespace. The app routes define the allowed paths and backends.
+Basic Auth stays in the app namespace and is attached to protected paths using a
+Traefik Middleware filter. The [Traefik chart override](../kube/traefik/helmchartconfig.yaml)
+redirects public HTTP to HTTPS on port 443 and exempts the HTTP-01 challenge path.
+Changing this entrypoint configuration rolls the Traefik Deployment.
 
 Each HTTPS listener uses the existing TLS Secret via a Secret-specific
 ReferenceGrant in the app namespace. Standalone Certificates reproduce the
@@ -77,9 +79,11 @@ are normally garbage-collected with their Ingresses. No new certificate Secret
 names are needed for this cutover. Both HTTP-01 issuers still create temporary
 Traefik Ingresses, so keep the Ingress provider and public port 80 enabled.
 
-The TF2 Argo CD Application reads its workloads from the TF2 repository and its
-[routing manifests](../tf2-web-routing/) from this repository, so this merge
-includes TF2. The two sources retain the recovery exclusions.
+The TF2 repository owns its route, Certificate and ReferenceGrant. Merge the
+cluster PR first and verify that the shared Gateway is accepted before merging
+the TF2 PR. The TF2 listener can wait for its ReferenceGrant while the other
+listeners serve traffic. If the TF2 PR lands first, its route waits for the
+Gateway after Argo CD prunes its old Ingress.
 
 After the merge, check Argo CD at the merged revision, the shared Gateway and
 listeners for Programmed and ResolvedRefs, and each route for Accepted and
@@ -90,4 +94,4 @@ backends may be unavailable even when their routes and certificates are ready.
 After backend traffic resumes, verify that the MCP 5xx alerts match the
 associated Traefik service series. Check HTTP-01 again at the next renewal.
 
-Revert this cutover commit to restore the previous routing configuration.
+Revert both cutover PRs to restore the previous routing configuration.

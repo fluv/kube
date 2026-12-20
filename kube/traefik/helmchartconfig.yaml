@@ -18,6 +18,15 @@ spec:
         entryPoint: metrics
         addServicesLabels: true
     ports:
+      web:
+        allowACMEByPass: true
+        http:
+          redirections:
+            entryPoint:
+              # The chart uses the target entrypoint's exposed port.
+              to: websecure
+              scheme: https
+              permanent: true
       metrics:
         port: 9100
         expose:
