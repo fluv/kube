@@ -62,22 +62,31 @@ Mastodon is currently absent and manually synced. Its chart selects only
 websecure, so plain HTTP will return 404. Before restoring it, provision
 redirect-https in its namespace and attach it to both entrypoints.
 
+## Shared public Gateway
 
-## Zkzhome Gateway cutover
+The cluster's [public Gateway](../kube/traefik/public-gateway.yaml) listens on
+Traefik's web and websecure entrypoints. Each hostname's listeners accept
+HTTPRoutes from that app's namespace. The app's HTTPRoutes define the allowed
+paths, backends and HTTP redirects. Basic Auth stays in the app namespace and is
+attached to protected paths using a Traefik Middleware filter.
 
-The k3s Gateway API CRDs support the `traefik-public` GatewayClass and
-the Gateway and HTTPRoutes in `zkzhome/`. After sync, run
-`kubectl get gatewayclass traefik-public` and
-`kubectl -n zkzhome get gateway,httproute,certificate`. Check
-`Accepted` on the class and routes, `Programmed` on the Gateway,
-`ResolvedRefs` on the routes, and `Ready` on the Certificate.
-Confirm HTTPS returns 200 for `/about` and HTTP redirects to HTTPS.
+Each HTTPS listener uses the existing TLS Secret via a Secret-specific
+ReferenceGrant in the app namespace. Standalone Certificates reproduce the
+ingress-shim specs and renew the same Secrets. The old ingress-shim Certificates
+are normally garbage-collected with their Ingresses. No new certificate Secret
+names are needed for this cutover. Both HTTP-01 issuers still create temporary
+Traefik Ingresses, so keep the Ingress provider and public port 80 enabled.
 
-The standalone Certificate renews the existing `zuzakistan-com-tls`
-Secret. The old Certificate has an Ingress owner reference and is
-garbage-collected when that Ingress is pruned. Check that only the
-standalone Certificate remains after sync. Certificate renewal uses a
-temporary HTTP-01 Ingress on class `traefik`. Keep public port 80
-reachable at each published A and AAAA address and verify the next renewal.
+The TF2 Argo CD Application reads its workloads from the TF2 repository and its
+[routing manifests](../tf2-web-routing/) from this repository, so this merge
+includes TF2. The two sources retain the recovery exclusions.
 
-Revert the Gateway cutover commit to restore the Ingress.
+After the merge, check Argo CD at the merged revision, the shared Gateway and
+listeners for Programmed and ResolvedRefs, and each route for Accepted and
+ResolvedRefs. Compare existing certificate serials and renewal times and check
+the standalone Certificates are Ready. Test HTTP redirects, HTTPS, webhook path
+restrictions, MCP authentication and unauthenticated printer docs. Paused
+backends may be unavailable even when their routes and certificates are ready.
+Check HTTP-01 again at the next renewal.
+
+Revert this cutover commit to restore the previous routing configuration.

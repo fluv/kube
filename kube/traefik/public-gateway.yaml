@@ -1,0 +1,328 @@
+# ServiceLB exposes Traefik's 8000 and 8443 entrypoints on ports 80 and 443.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+  namespace: kube-system
+spec:
+  gatewayClassName: traefik-public
+  listeners:
+    - name: argocd-webhook-http
+      hostname: argocd.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: argocd
+    - name: argocd-webhook-https
+      hostname: argocd.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: argocd
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: argocd-webhook-tls
+            namespace: argocd
+    - name: asda-mcp-http
+      hostname: asda.mcp.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-asda-mcp
+    - name: asda-mcp-https
+      hostname: asda.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-asda-mcp
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: asda-mcp-k3s-fluv-net-tls
+            namespace: claude-asda-mcp
+    - name: claude-grocy-http
+      hostname: grocy.mcp.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-grocy
+    - name: claude-grocy-https
+      hostname: grocy.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-grocy
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: grocy-mcp-k3s-fluv-net-tls
+            namespace: claude-grocy
+    - name: playwright-mcp-http
+      hostname: playwright.mcp.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-playwright-mcp
+    - name: playwright-mcp-https
+      hostname: playwright.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-playwright-mcp
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: playwright-mcp-k3s-fluv-net-tls
+            namespace: claude-playwright-mcp
+    - name: printer-mcp-http
+      hostname: printer.mcp.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-printer-mcp
+    - name: printer-mcp-https
+      hostname: printer.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-printer-mcp
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: printer-mcp-k3s-fluv-net-tls
+            namespace: claude-printer-mcp
+    - name: vestibule-mcp-http
+      hostname: vestibule-mcp.mcp.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-vestibule
+    - name: vestibule-mcp-https
+      hostname: vestibule-mcp.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-vestibule
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: vestibule-mcp-mcp-k3s-fluv-net-tls
+            namespace: claude-vestibule
+    - name: waitrose-mcp-http
+      hostname: waitrose.mcp.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-waitrose-mcp
+    - name: waitrose-mcp-https
+      hostname: waitrose.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude-waitrose-mcp
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: waitrose-mcp-k3s-fluv-net-tls
+            namespace: claude-waitrose-mcp
+    - name: webhook-receiver-http
+      hostname: webhook.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude
+    - name: webhook-receiver-https
+      hostname: webhook.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: claude
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: webhook-receiver-tls
+            namespace: claude
+    - name: telegram-trading-http
+      hostname: trading.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: telegram-trading
+    - name: telegram-trading-https
+      hostname: trading.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: telegram-trading
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: trading-k3s-fluv-net-tls
+            namespace: telegram-trading
+    - name: tf2-web-http
+      hostname: tf2.k3s.fluv.net
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: tf2
+    - name: tf2-web-https
+      hostname: tf2.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: tf2
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: tf2-k3s-fluv-net-tls
+            namespace: tf2
+    - name: zkzhome-http
+      hostname: zuzakistan.com
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: zkzhome
+    - name: zkzhome-https
+      hostname: zuzakistan.com
+      port: 8443
+      protocol: HTTPS
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: zkzhome
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: zuzakistan-com-tls
+            namespace: zkzhome

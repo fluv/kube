@@ -1,0 +1,49 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: webhook-receiver
+  namespace: claude
+spec:
+  parentRefs:
+    - name: public
+      namespace: kube-system
+      sectionName: webhook-receiver-https
+  hostnames:
+    - webhook.k3s.fluv.net
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /github/deepseek
+        - path:
+            type: Exact
+            value: /healthz
+      backendRefs:
+        - name: webhook-receiver
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: webhook-receiver-redirect
+  namespace: claude
+spec:
+  parentRefs:
+    - name: public
+      namespace: kube-system
+      sectionName: webhook-receiver-http
+  hostnames:
+    - webhook.k3s.fluv.net
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /github/deepseek
+        - path:
+            type: Exact
+            value: /healthz
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 308

@@ -5,8 +5,9 @@ metadata:
   namespace: zkzhome
 spec:
   parentRefs:
-    - name: zkzhome
-      sectionName: https
+    - name: public
+      namespace: kube-system
+      sectionName: zkzhome-https
   hostnames:
     - zuzakistan.com
   rules:
@@ -21,8 +22,9 @@ metadata:
   namespace: zkzhome
 spec:
   parentRefs:
-    - name: zkzhome
-      sectionName: http
+    - name: public
+      namespace: kube-system
+      sectionName: zkzhome-http
   hostnames:
     - zuzakistan.com
   rules:

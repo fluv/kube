@@ -94,10 +94,10 @@ some YAML code to this repository, Argo CD will notice the change and will take
 action to make sure the state of the Kubernetes cluster aligns with the code
 you wrote.
 
-The k3s Traefik controller handles public Ingress resources. Keep its Kubernetes
-Ingress and CRD providers enabled for routing and namespace-local middleware.
-Both cert-manager HTTP-01 issuers use the traefik class. Private services use
-the Tailscale operator. See [the cutover guide](docs/traefik.md).
+The k3s Traefik controller serves public HTTPRoutes through the shared public
+Gateway. Keep its Ingress provider enabled for cert-manager HTTP-01 and its
+CRD provider enabled for namespace-local middleware. Private services use
+the Tailscale operator. See [public routing](docs/traefik.md).
 
 Small single-node workloads use the k3s **local-path provisioner**. Cloud-backed
 workloads explicitly request `hcloud-volumes`. Longhorn is no longer installed by

@@ -1,0 +1,44 @@
+# Expose only the webhook receiver. The Argo CD UI and API use Tailscale.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: argocd-webhook
+  namespace: argocd
+spec:
+  parentRefs:
+    - name: public
+      namespace: kube-system
+      sectionName: argocd-webhook-https
+  hostnames:
+    - argocd.k3s.fluv.net
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /api/webhook
+      backendRefs:
+        - name: argocd-server
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: argocd-webhook-redirect
+  namespace: argocd
+spec:
+  parentRefs:
+    - name: public
+      namespace: kube-system
+      sectionName: argocd-webhook-http
+  hostnames:
+    - argocd.k3s.fluv.net
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /api/webhook
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 308
