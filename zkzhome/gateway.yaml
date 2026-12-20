@@ -6,6 +6,14 @@ metadata:
 spec:
   gatewayClassName: traefik-public
   listeners:
+    - name: http
+      hostname: zuzakistan.com
+      # ServiceLB maps public port 80 to Traefik's web entrypoint.
+      port: 8000
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Same
     - name: https
       hostname: zuzakistan.com
       # Traefik listens on 8443 inside the pod. ServiceLB exposes 443.
