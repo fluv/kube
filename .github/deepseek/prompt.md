@@ -4,9 +4,7 @@ running general workloads and one Bitfolk VPS (`saraneth`) running ingress
 and some non-k8s services. Further Hetzner nodes may be added by an autoscaler.
 Argo CD reconciles applications declared in this repository against the cluster.
 
-K3s bundles Traefik and the standard Gateway API CRDs. K3s manages the
-Traefik chart and Deployment. This repository applies local chart
-overrides through `kube/traefik/helmchartconfig.yaml`.
+K3s bundles Traefik and the standard Gateway API CRDs.
 
 Additionally review for:
 
