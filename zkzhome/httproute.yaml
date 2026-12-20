@@ -1,0 +1,28 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: zkzhome
+  namespace: zkzhome
+spec:
+  parentRefs:
+    - name: zkzhome
+      sectionName: https
+  hostnames:
+    - zuzakistan.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+          headers:
+            - name: X-Zkzhome-Gateway
+              value: pilot
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: X-Zkzhome-Gateway
+                value: pilot
+      backendRefs:
+        - name: zkzhome
+          port: 8080
