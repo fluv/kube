@@ -13,7 +13,7 @@ spec:
           expr: |
             sum by (service) (
               rate(traefik_service_requests_total{
-                service=~"claude-printer-mcp-.*@kubernetes|httproute-claude-printer-mcp-printer-mcp-gw-kube-system-public-ep-websecure-[0-9]+-[0-9a-f]+@kubernetesgateway",
+                service=~"claude-printer-mcp-.*@kubernetes|httproute-claude-printer-mcp-printer-mcp-.*-svc-claude-printer-mcp-printer-mcp-[0-9]+@kubernetesgateway",
                 code=~"5.."
               }[5m])
             ) > 0.05

@@ -87,6 +87,7 @@ ResolvedRefs. Compare existing certificate serials and renewal times and check
 the standalone Certificates are Ready. Test HTTP redirects, HTTPS, webhook path
 restrictions, MCP authentication and unauthenticated printer docs. Paused
 backends may be unavailable even when their routes and certificates are ready.
-Check HTTP-01 again at the next renewal.
+After backend traffic resumes, verify that the MCP 5xx alerts match the
+associated Traefik service series. Check HTTP-01 again at the next renewal.
 
 Revert this cutover commit to restore the previous routing configuration.
