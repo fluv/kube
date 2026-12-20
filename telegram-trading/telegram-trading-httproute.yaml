@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: public
-      namespace: kube-system
+      namespace: gateway-public
       sectionName: telegram-trading-https
   hostnames:
     - trading.k3s.fluv.net

@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: public
-      namespace: kube-system
+      namespace: gateway-public
       sectionName: claude-grocy-https
   hostnames:
     - grocy.mcp.k3s.fluv.net

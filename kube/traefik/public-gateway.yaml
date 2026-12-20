@@ -3,7 +3,9 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: public
-  namespace: kube-system
+  namespace: gateway-public
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
 spec:
   gatewayClassName: traefik-public
   listeners:
@@ -23,7 +25,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: argocd-webhook-tls
-            namespace: argocd
     - name: asda-mcp-https
       hostname: asda.mcp.k3s.fluv.net
       port: 8443
@@ -40,7 +41,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: asda-mcp-k3s-fluv-net-tls
-            namespace: claude-asda-mcp
     - name: claude-grocy-https
       hostname: grocy.mcp.k3s.fluv.net
       port: 8443
@@ -57,7 +57,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: grocy-mcp-k3s-fluv-net-tls
-            namespace: claude-grocy
     - name: playwright-mcp-https
       hostname: playwright.mcp.k3s.fluv.net
       port: 8443
@@ -74,7 +73,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: playwright-mcp-k3s-fluv-net-tls
-            namespace: claude-playwright-mcp
     - name: printer-mcp-https
       hostname: printer.mcp.k3s.fluv.net
       port: 8443
@@ -91,7 +89,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: printer-mcp-k3s-fluv-net-tls
-            namespace: claude-printer-mcp
     - name: vestibule-mcp-https
       hostname: vestibule-mcp.mcp.k3s.fluv.net
       port: 8443
@@ -108,7 +105,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: vestibule-mcp-mcp-k3s-fluv-net-tls
-            namespace: claude-vestibule
     - name: waitrose-mcp-https
       hostname: waitrose.mcp.k3s.fluv.net
       port: 8443
@@ -125,7 +121,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: waitrose-mcp-k3s-fluv-net-tls
-            namespace: claude-waitrose-mcp
     - name: webhook-receiver-https
       hostname: webhook.k3s.fluv.net
       port: 8443
@@ -142,7 +137,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: webhook-receiver-tls
-            namespace: claude
     - name: telegram-trading-https
       hostname: trading.k3s.fluv.net
       port: 8443
@@ -159,7 +153,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: trading-k3s-fluv-net-tls
-            namespace: telegram-trading
     - name: tf2-web-https
       hostname: tf2.k3s.fluv.net
       port: 8443
@@ -176,7 +169,6 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: tf2-k3s-fluv-net-tls
-            namespace: tf2
     - name: zkzhome-https
       hostname: zuzakistan.com
       port: 8443
@@ -193,4 +185,3 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: zuzakistan-com-tls
-            namespace: zkzhome

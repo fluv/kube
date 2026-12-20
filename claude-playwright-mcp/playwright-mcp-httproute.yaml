@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: public
-      namespace: kube-system
+      namespace: gateway-public
       sectionName: playwright-mcp-https
   hostnames:
     - playwright.mcp.k3s.fluv.net

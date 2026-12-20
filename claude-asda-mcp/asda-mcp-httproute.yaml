@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: public
-      namespace: kube-system
+      namespace: gateway-public
       sectionName: asda-mcp-https
   hostnames:
     - asda.mcp.k3s.fluv.net

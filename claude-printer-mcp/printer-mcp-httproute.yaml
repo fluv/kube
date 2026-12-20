@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: public
-      namespace: kube-system
+      namespace: gateway-public
       sectionName: printer-mcp-https
   hostnames:
     - printer.mcp.k3s.fluv.net

@@ -6,7 +6,7 @@ metadata:
 spec:
   parentRefs:
     - name: public
-      namespace: kube-system
+      namespace: gateway-public
       sectionName: webhook-receiver-https
   hostnames:
     - webhook.k3s.fluv.net

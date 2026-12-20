@@ -73,18 +73,17 @@ Traefik Middleware filter. The [Traefik chart override](../kube/traefik/helmchar
 redirects public HTTP to HTTPS on port 443 and exempts the HTTP-01 challenge path.
 Changing this entrypoint configuration rolls the Traefik Deployment.
 
-Each HTTPS listener uses the existing TLS Secret via a Secret-specific
-ReferenceGrant in the app namespace. Standalone Certificates reproduce the
-ingress-shim specs and renew the same Secrets. The old ingress-shim Certificates
-are normally garbage-collected with their Ingresses. No new certificate Secret
-names are needed for this cutover. Both HTTP-01 issuers still create temporary
-Traefik Ingresses, so keep the Ingress provider and public port 80 enabled.
+Before merging, stage the existing TLS Secrets in `gateway-public`. Keep
+their issuer annotations, set the Certificate name annotation to the Secret
+name, and preserve the original Secrets. The annotated Gateway lets
+cert-manager create the Certificates and renew the staged Secrets. A missing
+or incompatible copy can trigger a fresh issuance. Both HTTP-01 issuers still
+create temporary Traefik Ingresses, so keep the Ingress provider and public
+port 80 enabled.
 
-The TF2 repository owns its route, Certificate and ReferenceGrant. Merge the
-cluster PR first and verify that the shared Gateway is accepted before merging
-the TF2 PR. The TF2 listener can wait for its ReferenceGrant while the other
-listeners serve traffic. If the TF2 PR lands first, its route waits for the
-Gateway after Argo CD prunes its old Ingress.
+The TF2 repository owns its route. Merge the cluster PR first, then merge the
+TF2 PR once the shared Gateway is accepted. If the TF2 PR lands first, its
+route waits for the Gateway after Argo CD prunes its old Ingress.
 
 After the merge, check Argo CD at the merged revision. Using an operator
 identity with Gateway API read access, check the shared Gateway and listeners
