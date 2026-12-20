@@ -73,7 +73,8 @@ Traefik Middleware filter. The [Traefik chart override](../kube/traefik/helmchar
 redirects public HTTP to HTTPS on port 443 and exempts the HTTP-01 challenge path.
 Changing this entrypoint configuration rolls the Traefik Deployment.
 
-Before merging, stage the existing TLS Secrets in `gateway-public`. Keep
+Before merging, create `gateway-public` if it is absent, then stage the
+existing TLS Secrets there. Argo CD adopts the namespace during the sync. Keep
 their issuer annotations, set the Certificate name annotation to the Secret
 name, and preserve the original Secrets. The annotated Gateway lets
 cert-manager create the Certificates and renew the staged Secrets. A missing
@@ -88,9 +89,10 @@ route waits for the Gateway after Argo CD prunes its old Ingress.
 After the merge, check Argo CD at the merged revision. Using an operator
 identity with Gateway API read access, check the shared Gateway and listeners
 for Programmed and ResolvedRefs, and each route for Accepted and ResolvedRefs.
-Compare existing certificate serials and renewal times and check
-the standalone Certificates are Ready. Test HTTP redirects, HTTPS, webhook path
-restrictions, MCP authentication and unauthenticated printer docs. Paused
+Compare existing certificate serials and renewal times and check that the
+Gateway-generated Certificates in `gateway-public` are Ready. Test HTTP
+redirects, HTTPS, webhook path restrictions, MCP authentication and
+unauthenticated printer docs. Paused
 backends may be unavailable even when their routes and certificates are ready.
 After backend traffic resumes, verify that the MCP 5xx alerts match the
 associated Traefik service series. Check HTTP-01 again at the next renewal.
