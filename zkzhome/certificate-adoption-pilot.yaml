@@ -1,0 +1,27 @@
+# Use an unclaimed controller so this Gateway cannot serve public traffic.
+# cert-manager's Gateway shim reconciles the issuer annotation independently.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: certificate-adoption-pilot
+spec:
+  controllerName: fluv.net/certificate-adoption-pilot
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: zkzhome-certificate-adoption-pilot
+  namespace: gateway-public
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+spec:
+  gatewayClassName: certificate-adoption-pilot
+  listeners:
+    - name: https
+      hostname: zuzakistan.com
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: zuzakistan-com-tls
