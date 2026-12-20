@@ -4,6 +4,10 @@ running general workloads and one Bitfolk VPS (`saraneth`) running ingress
 and some non-k8s services. Further Hetzner nodes may be added by an autoscaler.
 Argo CD reconciles applications declared in this repository against the cluster.
 
+K3s bundles Traefik and the standard Gateway API CRDs. K3s manages the
+Traefik chart and Deployment. This repository applies local chart
+overrides through `kube/traefik/helmchartconfig.yaml`.
+
 Additionally review for:
 
 * Safety. Hardcoded secrets, credentials, tokens, or private keys must
@@ -20,20 +24,6 @@ Additionally review for:
   workload need — flag new PVCs at ≥5Gi unless the workload clearly
   justifies it; prefer starting at 1–2Gi and scaling when needed
   (Longhorn supports online expansion).
-
-* Evidence for cluster and version claims. Distinguish Git desired state
-  from live cluster state. Use the deployed version's schema, rendered
-  chart, or controller source when assessing whether a field works. Check
-  the distribution's bundled components before concluding that a resource
-  or CRD is missing because it is absent from this repository. For deletion
-  and garbage collection claims, identify which object owns which and cite
-  the actual owner reference when available. If a finding depends on
-  unverified live state (such as DNS reachability, installed APIs, or
-  object ownership), describe the failure condition and the exact check
-  needed as a verification request. Block when the available evidence
-  establishes a defect or a required rollout prerequisite lacks a safe
-  verification step. Address relevant evidence from author replies before
-  repeating an earlier finding.
 
 * Operational risk. Argo CD sync policy changes (auto-prune, self-heal,
   syncOptions) are unforgiving — flag any modification. Storage class
