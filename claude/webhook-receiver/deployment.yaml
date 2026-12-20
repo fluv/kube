@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: webhook-receiver
-          image: ghcr.io/fluv/deepseek-receiver:main@sha256:67b900612a3e0c70378d35e810301edda9ba87d3598da1282396588c9e3f9523
+          image: ghcr.io/fluv/deepseek-receiver:main@sha256:22830a6cff4c40de1b9279527f900a6ccc89de305dff1702f810a263a9053c52
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
