@@ -1,33 +1,13 @@
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
 metadata:
   name: vestibule-mcp
   namespace: claude-vestibule
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-production
-    traefik.ingress.kubernetes.io/router.entrypoints: >-
-      web,
-      websecure
-    traefik.ingress.kubernetes.io/router.middlewares: >-
-      claude-vestibule-redirect-https@kubernetescrd,
-      claude-vestibule-mcp-auth@kubernetescrd
 spec:
-  ingressClassName: traefik
-  rules:
-    - host: vestibule-mcp.mcp.k3s.fluv.net
-      http:
-        paths:
-          # Only /mcp is routed — :9090 (metrics) stays cluster-internal,
-          # and /healthz is hit by the kubelet on the pod IP, not
-          # through the ingress.
-          - path: /mcp
-            pathType: Prefix
-            backend:
-              service:
-                name: vestibule-mcp
-                port:
-                  name: http
-  tls:
-    - hosts:
-        - vestibule-mcp.mcp.k3s.fluv.net
-      secretName: vestibule-mcp-mcp-k3s-fluv-net-tls
+  routes:
+    - match: Host(`vestibule-mcp.mcp.k3s.fluv.net`) && (Path(`/mcp`) || PathPrefix(`/mcp/`))
+      middlewares:
+        - name: mcp-auth
+      services:
+        - name: vestibule-mcp
+          port: http

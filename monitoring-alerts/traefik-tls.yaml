@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: traefik-tls
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: traefik-tls
+      rules:
+        - alert: TraefikCertificateExpiring
+          expr: |
+            (traefik_tls_certs_not_after - time() < 14 * 24 * 3600) > 0
+          for: 10m
+          labels:
+            severity: warning
+            component: traefik
+          annotations:
+            summary: "Traefik certificate for {{ $labels.cn }} expires in {{ $value | humanizeDuration }}"
+            description: Check ACME errors in the Traefik logs and HTTP reachability on port 80.
+        - alert: TraefikCertificateExpired
+          expr: traefik_tls_certs_not_after <= time()
+          labels:
+            severity: critical
+            component: traefik
+          annotations:
+            summary: "Traefik certificate for {{ $labels.cn }} has expired"
+            description: Check DNS and HTTP-01 reachability on port 80.
+        - alert: TraefikCertificateIssuanceFailed
+          # Alloy exposes the counter for 15 minutes after the last error.
+          expr: loki_process_custom_traefik_acme_failures_total > 0
+          labels:
+            severity: warning
+            component: traefik
+          annotations:
+            summary: Traefik recently failed to obtain a certificate
+            description: Check the Traefik logs for the hostname and ACME error.

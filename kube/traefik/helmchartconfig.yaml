@@ -5,23 +5,32 @@ metadata:
   namespace: kube-system
 spec:
   values:
-    providers:
-      kubernetesGateway:
-        enabled: true
-        gatewayClass: traefik-public
-    gateway:
-      enabled: false
-    gatewayClass:
-      enabled: false
-    metrics:
-      prometheus:
-        entryPoint: metrics
-        addServicesLabels: true
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: "true"
+    updateStrategy:
+      type: Recreate
+    persistence:
+      enabled: true
+      storageClass: local-path
+    podSecurityContext:
+      fsGroup: 65532
+    certificatesResolvers:
+      letsencrypt:
+        acme:
+          storage: /data/acme.json
+          httpChallenge:
+            entryPoint: web
     ports:
-      metrics:
-        port: 9100
-        expose:
-          default: false
+      web:
+        http:
+          redirections:
+            entryPoint:
+              to: websecure
+      websecure:
+        asDefault: true
+        http:
+          tls:
+            certResolver: letsencrypt
     resources:
       requests:
         cpu: 50m

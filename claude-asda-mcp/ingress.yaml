@@ -1,37 +1,13 @@
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
 metadata:
   name: asda-mcp
   namespace: claude-asda-mcp
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-production
-    traefik.ingress.kubernetes.io/router.entrypoints: >-
-      web,
-      websecure
-    traefik.ingress.kubernetes.io/router.middlewares: >-
-      claude-asda-mcp-redirect-https@kubernetescrd,
-      claude-asda-mcp-mcp-auth@kubernetescrd
 spec:
-  ingressClassName: traefik
-  rules:
-    - host: asda.mcp.k3s.fluv.net
-      http:
-        paths:
-          - path: /mcp
-            pathType: Prefix
-            backend:
-              service:
-                name: asda-mcp
-                port:
-                  name: http
-          - path: /healthz
-            pathType: Exact
-            backend:
-              service:
-                name: asda-mcp
-                port:
-                  name: http
-  tls:
-    - hosts:
-        - asda.mcp.k3s.fluv.net
-      secretName: asda-mcp-k3s-fluv-net-tls
+  routes:
+    - match: Host(`asda.mcp.k3s.fluv.net`) && (Path(`/mcp`) || PathPrefix(`/mcp/`) || Path(`/healthz`))
+      middlewares:
+        - name: mcp-auth
+      services:
+        - name: asda-mcp
+          port: http
