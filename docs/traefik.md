@@ -33,7 +33,9 @@ webhook path restrictions and MCP authentication after sync. A paused backend
 can return 503. Traefik expiry alerts cover loaded certificates only. Check
 Traefik logs for initial issuance failures.
 
-Mastodon remains manually synced. The Prometheus chart manages its admission
+Mastodon remains manually synced. Its upstream chart generates the web and
+streaming Ingress rules and uses the same websecure resolver. The Prometheus
+chart manages its admission
 webhook certificate internally. The existing TF2 Ingress is managed separately
 and loses cert-manager renewal when this change lands.
 

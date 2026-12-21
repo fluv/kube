@@ -13,7 +13,6 @@ spec:
   - group: ''
     kind: Namespace
   sourceRepos:
-  - https://github.com/fluv/kube.git
   - https://github.com/mastodon/chart.git
   - https://mastodon.github.io/helm-charts/
   - https://fedihost.github.io/helm-charts
@@ -26,11 +25,8 @@ spec:
   destination:
     namespace: mastodon
     server: https://kubernetes.default.svc
-  sources:
-  - repoURL: https://github.com/fluv/kube.git
-    targetRevision: HEAD
-    path: mastodon
-  - repoURL: https://github.com/mastodon/chart.git
+  source:
+    repoURL: https://github.com/mastodon/chart.git
     targetRevision: HEAD
     path: '.'
     helm:
@@ -92,7 +88,15 @@ spec:
         extraEnvVars:
           S3_FORCE_SINGLE_REQUEST: true
         ingress:
-          enabled: false
+          annotations:
+            traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          ingressClassName: traefik
+          hosts:
+            - host: mastodon.zuzakistan.com
+              paths:
+                - path: "/"
+          # Clear the chart's default Secret so websecure handles ACME.
+          tls: []
         elasticsearch:
           enabled: false
         postgresql:
