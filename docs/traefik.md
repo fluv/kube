@@ -65,8 +65,9 @@ when the app returns.
 
 ## Shared public Gateway
 
-The [public Gateway](../kube/traefik/public-gateway.yaml) selects the namespaces
-that can attach HTTPS listeners. Each app declares its hostname and Secret name
+The [public Gateway](../kube/traefik/public-gateway.yaml) accepts listeners
+from namespaces labelled `gateway.fluv.net/public-listeners: "true"`.
+Set that label in the app's Namespace manifest. Each app declares its hostname and Secret name
 in a local ListenerSet, and its paths and backends in an HTTPRoute attached to
 that ListenerSet. Basic Auth stays in the app namespace and is attached to
 protected paths using a Traefik Middleware filter.

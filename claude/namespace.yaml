@@ -3,4 +3,5 @@ kind: Namespace
 metadata:
   name: claude
   labels:
+    gateway.fluv.net/public-listeners: "true"
     prometheus: claude

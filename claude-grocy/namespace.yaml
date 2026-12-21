@@ -3,4 +3,5 @@ kind: Namespace
 metadata:
   name: claude-grocy
   labels:
+    gateway.fluv.net/public-listeners: "true"
     prometheus: lifestyle

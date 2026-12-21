@@ -13,21 +13,8 @@ spec:
     namespaces:
       from: Selector
       selector:
-        matchExpressions:
-          - key: kubernetes.io/metadata.name
-            operator: In
-            values:
-              - argocd
-              - claude
-              - claude-asda-mcp
-              - claude-grocy
-              - claude-playwright-mcp
-              - claude-printer-mcp
-              - claude-vestibule
-              - claude-waitrose-mcp
-              - telegram-trading
-              - tf2
-              - zkzhome
+        matchLabels:
+          gateway.fluv.net/public-listeners: "true"
   listeners:
     # ServiceLB maps public port 80 to Traefik's web entrypoint.
     - name: http
