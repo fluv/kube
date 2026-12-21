@@ -10,6 +10,11 @@ makes HTTPS the [default entrypoint](https://doc.traefik.io/traefik/reference/in
 Omit `tls` to inherit automatic issuance. Port 80 answers Let's Encrypt
 HTTP-01 challenges and redirects other requests to HTTPS.
 
-Traefik stores certificates on a local-path volume. A restart briefly
-interrupts public access. Check Traefik logs for initial issuance failures.
-Expiry alerts cover certificates Traefik has loaded.
+Traefik runs on a stable control-plane node. Its local-path volume stays
+on that node when workers come and go. Restarts briefly interrupt HTTPS.
+Losing that node requires restoring the volume or provisioning a fresh
+claim and letting Traefik obtain new certificates.
+
+Alloy flags ACME issuance errors in Traefik logs. Prometheus checks expiry
+for loaded certificates. Neither detects a hostname that never triggers
+a certificate request.

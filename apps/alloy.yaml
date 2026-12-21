@@ -107,6 +107,18 @@ spec:
               loki.process "cri" {
                 stage.cri {}
 
+                stage.match {
+                  selector = `{namespace="kube-system", container="traefik"} |= "Unable to obtain ACME certificate"`
+                  stage.metrics {
+                    metric.counter {
+                      name              = "traefik_acme_failures_total"
+                      action            = "inc"
+                      match_all         = true
+                      max_idle_duration = "15m"
+                    }
+                  }
+                }
+
                 // klog format: lines begin with I/W/E/F followed by MMDD timestamp.
                 // Map to canonical level names so Grafana colours them correctly.
                 stage.regex {

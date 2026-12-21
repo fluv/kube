@@ -5,6 +5,8 @@ metadata:
   namespace: kube-system
 spec:
   values:
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: "true"
     updateStrategy:
       type: Recreate
     persistence:
