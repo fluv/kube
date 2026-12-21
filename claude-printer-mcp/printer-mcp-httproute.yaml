@@ -24,6 +24,8 @@ spec:
       backendRefs:
         - name: printer-mcp
           port: 8080
+    # The random UUID in /docs/{token}.pdf grants access to that document.
+    # Keep these links outside Basic Auth and leave /metrics unrouted.
     - matches:
         - path:
             type: PathPrefix
