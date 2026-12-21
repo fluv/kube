@@ -79,6 +79,13 @@ Ingresses. Issuance uses the existing HTTP-01 solver. The
 HTTP to HTTPS on port 443 and exempts the HTTP-01 challenge path. Changing the
 entrypoint configuration rolls the Traefik Deployment.
 
+The target cluster serves `ListenerSet` as `gateway.networking.k8s.io/v1`
+and its Traefik 3.8.1 controller can reconcile ListenerSets. Automatic
+issuance depends on cert-manager 1.22 with its ListenerSet integration
+enabled. Upstream recommends [upgrading one cert-manager minor version at a time](https://cert-manager.io/docs/installation/upgrade/).
+During cutover Argo CD applications can reconcile independently, so old
+Ingresses can be pruned before the new certificates are ready.
+
 The TF2 repository owns its listener and route. Merge the cluster PR first,
 then merge the TF2 PR once the shared Gateway and cert-manager are ready. If
 the TF2 PR lands first, its ListenerSet waits for the Gateway after Argo CD
