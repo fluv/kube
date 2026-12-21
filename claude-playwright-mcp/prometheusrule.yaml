@@ -31,7 +31,7 @@ spec:
           expr: |
             sum by (service) (
               rate(traefik_service_requests_total{
-                service=~"claude-playwright-mcp-.*@kubernetes|httproute-claude-playwright-mcp-playwright-mcp-.*-svc-claude-playwright-mcp-playwright-mcp-[0-9]+@kubernetesgateway",
+                service=~"claude-playwright-mcp-.*@kubernetescrd",
                 code=~"5.."
               }[5m])
             ) > 0.05

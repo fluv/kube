@@ -94,9 +94,8 @@ some YAML code to this repository, Argo CD will notice the change and will take
 action to make sure the state of the Kubernetes cluster aligns with the code
 you wrote.
 
-The k3s Traefik controller serves public HTTPRoutes through the shared public
-Gateway. Keep its Ingress provider enabled for cert-manager HTTP-01 and its
-CRD provider enabled for namespace-local middleware. Private services use
+The k3s Traefik controller serves public IngressRoutes and manages Let's
+Encrypt certificates using HTTP-01. Private services use
 the Tailscale operator. See [public routing](docs/traefik.md).
 
 Small single-node workloads use the k3s **local-path provisioner**. Cloud-backed
@@ -107,10 +106,8 @@ this repository; see the recovery handoff for removing the former installation.
 
 Cluster metrics come from [**Prometheus**](https://prometheus.io/) via the
 [`kube-prometheus-stack`](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack)
-chart. Its Argo CD sync retries indefinitely with exponential backoff capped at
-three minutes, allowing admission-certificate bootstrap to recover after a
-temporary cert-manager outage. If an operation already exhausted its retries
-before this policy was installed, retry that operation through Argo CD once.
+chart. Its built-in jobs manage admission webhook TLS. Argo CD retries
+indefinitely with exponential backoff capped at three minutes.
 Logs are collected cluster-wide by [**Grafana Alloy**](https://grafana.com/docs/alloy/)
 running as a DaemonSet, which tails `/var/log/pods` on each node and ships the
 streams to a single-binary [**Grafana Loki**](https://grafana.com/oss/loki/)
@@ -248,7 +245,7 @@ As such:
   from over-scheduling
 * two custom PriorityClasses control which workloads actually get resources on
   the VPS during a Pi outage: `cluster-critical` (value 1000000) for services
-  like Mastodon, Argo CD, cert-manager and Traefik, and
+  like Mastodon, Argo CD and Traefik, and
   `cluster-low` (value 100, global default) for everything else. When the VPS
   runs low on memory, low-priority pods are preempted to make room for critical
   ones

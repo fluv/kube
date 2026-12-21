@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: asda-mcp
+  namespace: claude-asda-mcp
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`asda.mcp.k3s.fluv.net`) && (Path(`/mcp`) || PathPrefix(`/mcp/`) || Path(`/healthz`))
+      kind: Rule
+      middlewares:
+        - name: mcp-auth
+      services:
+        - name: asda-mcp
+          port: 8080

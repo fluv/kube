@@ -142,9 +142,6 @@ spec:
                       description: "On-disk blocks ({{ $value | humanize1024 }}B) are near the 22GB retentionSize cap, so metrics are being evicted on size before the 8d time retention is reached. Raise retentionSize/storage, or reduce ingested series."
         prometheusOperator:
           priorityClassName: cluster-low
-          admissionWebhooks:
-            certManager:
-              enabled: true
         kubeApiServer:
           serviceMonitor:
             metricRelabelings:
@@ -186,9 +183,7 @@ spec:
     automated:
       prune: true
       selfHeal: true
-    # Admission certificates cannot be created while cert-manager's webhook
-    # is unavailable. Keep retrying after it recovers instead of exhausting
-    # the default five attempts and leaving the operator without its TLS Secret.
+    # Keep retrying if the chart's admission certificate jobs fail at bootstrap.
     retry:
       limit: -1
       refresh: true

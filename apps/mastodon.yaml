@@ -13,6 +13,7 @@ spec:
   - group: ''
     kind: Namespace
   sourceRepos:
+  - https://github.com/fluv/kube.git
   - https://github.com/mastodon/chart.git
   - https://mastodon.github.io/helm-charts/
   - https://fedihost.github.io/helm-charts
@@ -25,8 +26,11 @@ spec:
   destination:
     namespace: mastodon
     server: https://kubernetes.default.svc
-  source:
-    repoURL: https://github.com/mastodon/chart.git
+  sources:
+  - repoURL: https://github.com/fluv/kube.git
+    targetRevision: HEAD
+    path: mastodon
+  - repoURL: https://github.com/mastodon/chart.git
     targetRevision: HEAD
     path: '.'
     helm:
@@ -88,18 +92,7 @@ spec:
         extraEnvVars:
           S3_FORCE_SINGLE_REQUEST: true
         ingress:
-          annotations:
-            cert-manager.io/cluster-issuer: "letsencrypt-production"
-            traefik.ingress.kubernetes.io/router.entrypoints: websecure
-          ingressClassName: traefik
-          hosts:
-            - host: mastodon.zuzakistan.com
-              paths:
-                - path: "/"
-          tls:
-            - secretName: mastodon-tls
-              hosts:
-                - mastodon.zuzakistan.com
+          enabled: false
         elasticsearch:
           enabled: false
         postgresql:

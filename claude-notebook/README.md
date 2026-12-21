@@ -25,15 +25,12 @@ layer — overlapping writers during cutover would corrupt the JSONL.
 
 ## Access
 
-The public Ingress is disabled. The Tailscale Ingress exposes only
+The notebook has no public route. The Tailscale Ingress exposes only
 `/mcp` to authorized tailnet clients. This deployment does not require
 `notebook-auth`.
 
-Before any public reactivation, resolve TLS renewal (#814), provision the
-`notebook-auth` htpasswd Secret out of band, and attach the Traefik
-`mcp-auth` middleware backed by that Secret. The public Traefik entrypoint
-handles the HTTP-to-HTTPS redirect.
-Changing the class alone would expose the notebook without authentication.
+Before adding a public IngressRoute, provision the `notebook-auth` htpasswd
+Secret out of band and attach the Traefik `mcp-auth` middleware backed by it.
 
 ## Prerequisites before this app will run
 

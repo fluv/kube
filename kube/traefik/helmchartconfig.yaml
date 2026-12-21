@@ -5,21 +5,31 @@ metadata:
   namespace: kube-system
 spec:
   values:
-    providers:
-      kubernetesGateway:
-        enabled: true
-        gatewayClass: traefik-public
-    gateway:
-      enabled: false
-    gatewayClass:
-      enabled: false
+    # Only one Traefik process may write the ACME account and private keys.
+    deployment:
+      replicas: 1
+    updateStrategy:
+      type: Recreate
+      rollingUpdate: null
+    persistence:
+      enabled: true
+      storageClass: local-path
+      annotations:
+        helm.sh/resource-policy: keep
+    podSecurityContext:
+      fsGroup: 65532
+    certificatesResolvers:
+      letsencrypt:
+        acme:
+          storage: /data/acme.json
+          httpChallenge:
+            entryPoint: web
     metrics:
       prometheus:
         entryPoint: metrics
         addServicesLabels: true
     ports:
       web:
-        allowACMEByPass: true
         http:
           redirections:
             entryPoint:
@@ -27,6 +37,11 @@ spec:
               to: websecure
               scheme: https
               permanent: true
+      websecure:
+        http:
+          tls:
+            enabled: true
+            certResolver: letsencrypt
       metrics:
         port: 9100
         expose:

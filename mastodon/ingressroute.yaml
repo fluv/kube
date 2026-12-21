@@ -1,0 +1,19 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: mastodon
+  namespace: mastodon
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mastodon.zuzakistan.com`) && PathPrefix(`/api/v1/streaming`)
+      kind: Rule
+      services:
+        - name: mastodon-streaming
+          port: 4000
+    - match: Host(`mastodon.zuzakistan.com`)
+      kind: Rule
+      services:
+        - name: mastodon-web
+          port: 3000

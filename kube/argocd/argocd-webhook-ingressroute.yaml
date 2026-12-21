@@ -1,0 +1,15 @@
+# Expose only the webhook receiver. The Argo CD UI and API use Tailscale.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: argocd-webhook
+  namespace: argocd
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`argocd.k3s.fluv.net`) && Path(`/api/webhook`)
+      kind: Rule
+      services:
+        - name: argocd-server
+          port: 80

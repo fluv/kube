@@ -90,18 +90,6 @@ rules:
       - applicationsets
       - appprojects
     verbs: ["get", "list", "watch"]
-  - apiGroups: ["cert-manager.io"]
-    resources:
-      - certificates
-      - certificaterequests
-      - clusterissuers
-      - issuers
-    verbs: ["get", "list", "watch"]
-  - apiGroups: ["acme.cert-manager.io"]
-    resources:
-      - challenges
-      - orders
-    verbs: ["get", "list", "watch"]
   - apiGroups: ["monitoring.coreos.com"]
     resources:
       - prometheusrules
@@ -292,24 +280,6 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: claude-namespace-admin
-subjects:
-  - kind: ServiceAccount
-    name: claude
-    namespace: claude
----
-# Grant pod-recycle access in cert-manager. Needed for stale-IP recovery
-# on cert-manager pods after CNI/networking changes.
-# Uses claude-pod-restart (pods/delete only), not claude-namespace-admin,
-# to avoid over-granting exec and secrets access.
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: claude
-  namespace: cert-manager
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: claude-pod-restart
 subjects:
   - kind: ServiceAccount
     name: claude

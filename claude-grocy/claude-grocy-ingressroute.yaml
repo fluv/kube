@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: claude-grocy
+  namespace: claude-grocy
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`grocy.mcp.k3s.fluv.net`)
+      kind: Rule
+      middlewares:
+        - name: mcp-auth
+      services:
+        - name: claude-grocy
+          port: 8080

@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: zkzhome
+  namespace: zkzhome
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`zuzakistan.com`)
+      kind: Rule
+      services:
+        - name: zkzhome
+          port: 8080

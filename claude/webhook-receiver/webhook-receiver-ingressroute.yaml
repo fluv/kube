@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: webhook-receiver
+  namespace: claude
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`webhook.k3s.fluv.net`) && (Path(`/github/deepseek`) || Path(`/healthz`))
+      kind: Rule
+      services:
+        - name: webhook-receiver
+          port: 80

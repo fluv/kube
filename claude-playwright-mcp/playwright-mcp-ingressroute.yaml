@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: playwright-mcp
+  namespace: claude-playwright-mcp
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`playwright.mcp.k3s.fluv.net`) && (Path(`/mcp`) || PathPrefix(`/mcp/`))
+      kind: Rule
+      middlewares:
+        - name: mcp-auth
+      services:
+        - name: playwright-mcp
+          port: 8931

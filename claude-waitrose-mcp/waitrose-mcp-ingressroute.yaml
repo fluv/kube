@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: waitrose-mcp
+  namespace: claude-waitrose-mcp
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`waitrose.mcp.k3s.fluv.net`) && (Path(`/mcp`) || PathPrefix(`/mcp/`) || Path(`/healthz`))
+      kind: Rule
+      middlewares:
+        - name: mcp-auth
+      services:
+        - name: waitrose-mcp
+          port: 8080

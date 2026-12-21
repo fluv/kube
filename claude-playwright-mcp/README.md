@@ -67,7 +67,7 @@ Sites served on non-standard ports (e.g. 8080) will be unreachable from this pod
 
 ## Lock-out recovery
 
-Keep `mcp-auth` attached to the HTTPRoute. Traefik's public entrypoint
+Keep `mcp-auth` attached to the IngressRoute. Traefik's public entrypoint
 handles the HTTP-to-HTTPS redirect. If Traefik cannot load the Secret, the
 router may be unavailable. Check the Traefik logs and the `mcp-auth`
 reference in `claude-playwright-mcp`.
