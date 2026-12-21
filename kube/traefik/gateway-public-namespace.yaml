@@ -4,5 +4,5 @@ metadata:
   name: gateway-public
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
-    # Keep the staged TLS Secrets if the Gateway cutover is reverted.
+    # Preserve the shared namespace when the Gateway cutover is reverted.
     argocd.argoproj.io/sync-options: Prune=false,Delete=false

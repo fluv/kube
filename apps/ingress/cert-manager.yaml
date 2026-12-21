@@ -11,7 +11,7 @@ spec:
   project: ingress
   source:
     repoURL: quay.io/jetstack/charts
-    targetRevision: v1.18.*
+    targetRevision: v1.22.*
     chart: cert-manager
     helm:
       values: |
@@ -20,7 +20,11 @@ spec:
         config:
           apiVersion: controller.config.cert-manager.io/v1alpha1
           kind: ControllerConfiguration
-          enableGatewayAPI: true
+          gatewayAPI:
+            enabled: true
+            enableListenerSet: true
+          featureGates:
+            ListenerSets: true
         global:
           priorityClassName: cluster-critical
         prometheus:

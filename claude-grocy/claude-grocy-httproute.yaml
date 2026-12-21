@@ -5,11 +5,8 @@ metadata:
   namespace: claude-grocy
 spec:
   parentRefs:
-    - name: public
-      namespace: gateway-public
-      sectionName: claude-grocy-https
-  hostnames:
-    - grocy.mcp.k3s.fluv.net
+    - kind: ListenerSet
+      name: claude-grocy
   rules:
     - matches:
         - path:
@@ -24,3 +21,22 @@ spec:
       backendRefs:
         - name: claude-grocy
           port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: claude-grocy
+  namespace: claude-grocy
+spec:
+  parentRef:
+    name: public
+    namespace: gateway-public
+  listeners:
+    - name: https
+      hostname: grocy.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: claude-grocy-public-tls

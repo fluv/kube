@@ -5,11 +5,8 @@ metadata:
   namespace: telegram-trading
 spec:
   parentRefs:
-    - name: public
-      namespace: gateway-public
-      sectionName: telegram-trading-https
-  hostnames:
-    - trading.k3s.fluv.net
+    - kind: ListenerSet
+      name: telegram-trading
   rules:
     - matches:
         - path:
@@ -18,3 +15,22 @@ spec:
       backendRefs:
         - name: telegram-trading
           port: 3000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: telegram-trading
+  namespace: telegram-trading
+spec:
+  parentRef:
+    name: public
+    namespace: gateway-public
+  listeners:
+    - name: https
+      hostname: trading.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: telegram-trading-public-tls

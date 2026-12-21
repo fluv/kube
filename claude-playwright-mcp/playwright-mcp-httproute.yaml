@@ -5,11 +5,8 @@ metadata:
   namespace: claude-playwright-mcp
 spec:
   parentRefs:
-    - name: public
-      namespace: gateway-public
-      sectionName: playwright-mcp-https
-  hostnames:
-    - playwright.mcp.k3s.fluv.net
+    - kind: ListenerSet
+      name: playwright-mcp
   rules:
     - matches:
         - path:
@@ -24,3 +21,22 @@ spec:
       backendRefs:
         - name: playwright-mcp
           port: 8931
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: playwright-mcp
+  namespace: claude-playwright-mcp
+spec:
+  parentRef:
+    name: public
+    namespace: gateway-public
+  listeners:
+    - name: https
+      hostname: playwright.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: playwright-mcp-public-tls

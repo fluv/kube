@@ -5,11 +5,8 @@ metadata:
   namespace: claude-asda-mcp
 spec:
   parentRefs:
-    - name: public
-      namespace: gateway-public
-      sectionName: asda-mcp-https
-  hostnames:
-    - asda.mcp.k3s.fluv.net
+    - kind: ListenerSet
+      name: asda-mcp
   rules:
     - matches:
         - path:
@@ -27,3 +24,22 @@ spec:
       backendRefs:
         - name: asda-mcp
           port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: asda-mcp
+  namespace: claude-asda-mcp
+spec:
+  parentRef:
+    name: public
+    namespace: gateway-public
+  listeners:
+    - name: https
+      hostname: asda.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: asda-mcp-public-tls

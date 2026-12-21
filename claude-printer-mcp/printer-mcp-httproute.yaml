@@ -5,11 +5,8 @@ metadata:
   namespace: claude-printer-mcp
 spec:
   parentRefs:
-    - name: public
-      namespace: gateway-public
-      sectionName: printer-mcp-https
-  hostnames:
-    - printer.mcp.k3s.fluv.net
+    - kind: ListenerSet
+      name: printer-mcp
   rules:
     - matches:
         - path:
@@ -34,3 +31,22 @@ spec:
       backendRefs:
         - name: printer-mcp
           port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: printer-mcp
+  namespace: claude-printer-mcp
+spec:
+  parentRef:
+    name: public
+    namespace: gateway-public
+  listeners:
+    - name: https
+      hostname: printer.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: printer-mcp-public-tls

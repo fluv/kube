@@ -65,32 +65,30 @@ when the app returns.
 
 ## Shared public Gateway
 
-The cluster's [public Gateway](../kube/traefik/public-gateway.yaml) uses
-Traefik's websecure entrypoint. Each hostname's listener accepts HTTPRoutes from
-that app's namespace. The app routes define the allowed paths and backends.
-Basic Auth stays in the app namespace and is attached to protected paths using a
-Traefik Middleware filter. The [Traefik chart override](../kube/traefik/helmchartconfig.yaml)
-redirects public HTTP to HTTPS on port 443 and exempts the HTTP-01 challenge path.
-Changing this entrypoint configuration rolls the Traefik Deployment.
+The [public Gateway](../kube/traefik/public-gateway.yaml) selects the namespaces
+that can attach HTTPS listeners. Each app declares its hostname and Secret name
+in a local ListenerSet, and its paths and backends in an HTTPRoute attached to
+that ListenerSet. Basic Auth stays in the app namespace and is attached to
+protected paths using a Traefik Middleware filter.
 
-Before merging, create `gateway-public` if it is absent, then stage the
-existing TLS Secrets there. Argo CD adopts the namespace during the sync. Keep
-their issuer annotations, set the Certificate name annotation to the Secret
-name, and preserve the original Secrets. The annotated Gateway lets
-cert-manager create the Certificates and renew the staged Secrets. A missing
-or incompatible copy can trigger a fresh issuance. Both HTTP-01 issuers still
-create temporary Traefik Ingresses, so keep the Ingress provider and public
-port 80 enabled.
+The parent Gateway specifies the issuer. cert-manager's ListenerSet
+integration creates and renews a Certificate in each app namespace. The new
+Secret names avoid conflicts with Certificates still owned by the old
+Ingresses. Issuance uses the existing HTTP-01 solver. The
+[Traefik chart override](../kube/traefik/helmchartconfig.yaml) redirects public
+HTTP to HTTPS on port 443 and exempts the HTTP-01 challenge path. Changing the
+entrypoint configuration rolls the Traefik Deployment.
 
-The TF2 repository owns its route. Merge the cluster PR first, then merge the
-TF2 PR once the shared Gateway is accepted. If the TF2 PR lands first, its
-route waits for the Gateway after Argo CD prunes its old Ingress.
+The TF2 repository owns its listener and route. Merge the cluster PR first,
+then merge the TF2 PR once the shared Gateway and cert-manager are ready. If
+the TF2 PR lands first, its ListenerSet waits for the Gateway after Argo CD
+prunes its old Ingress.
 
 After the merge, check Argo CD at the merged revision. Using an operator
 identity with Gateway API read access, check the shared Gateway and listeners
 for Programmed and ResolvedRefs, and each route for Accepted and ResolvedRefs.
-Compare existing certificate serials and renewal times and check that the
-Gateway-generated Certificates in `gateway-public` are Ready. Test HTTP
+Check that the ListenerSet-generated Certificates in the app namespaces are
+Ready. The first issuance can briefly leave HTTPS unavailable. Test HTTP
 redirects, HTTPS, webhook path restrictions, MCP authentication and
 unauthenticated printer docs. Paused
 backends may be unavailable even when their routes and certificates are ready.

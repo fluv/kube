@@ -5,11 +5,8 @@ metadata:
   namespace: claude-waitrose-mcp
 spec:
   parentRefs:
-    - name: public
-      namespace: gateway-public
-      sectionName: waitrose-mcp-https
-  hostnames:
-    - waitrose.mcp.k3s.fluv.net
+    - kind: ListenerSet
+      name: waitrose-mcp
   rules:
     - matches:
         - path:
@@ -27,3 +24,22 @@ spec:
       backendRefs:
         - name: waitrose-mcp
           port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: waitrose-mcp
+  namespace: claude-waitrose-mcp
+spec:
+  parentRef:
+    name: public
+    namespace: gateway-public
+  listeners:
+    - name: https
+      hostname: waitrose.mcp.k3s.fluv.net
+      port: 8443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: waitrose-mcp-public-tls
