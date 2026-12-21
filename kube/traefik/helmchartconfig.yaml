@@ -5,12 +5,9 @@ metadata:
   namespace: kube-system
 spec:
   values:
-    # Only one Traefik process may write the ACME account and private keys.
-    deployment:
-      replicas: 1
+    # Avoid overlapping writers to the ACME file during upgrades.
     updateStrategy:
       type: Recreate
-      rollingUpdate: null
     persistence:
       enabled: true
       storageClass: local-path
@@ -24,10 +21,6 @@ spec:
           storage: /data/acme.json
           httpChallenge:
             entryPoint: web
-    metrics:
-      prometheus:
-        entryPoint: metrics
-        addServicesLabels: true
     ports:
       web:
         http:
@@ -35,17 +28,10 @@ spec:
             entryPoint:
               # The chart uses the target entrypoint's exposed port.
               to: websecure
-              scheme: https
-              permanent: true
       websecure:
         http:
           tls:
-            enabled: true
             certResolver: letsencrypt
-      metrics:
-        port: 9100
-        expose:
-          default: false
     resources:
       requests:
         cpu: 50m
