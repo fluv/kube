@@ -10,7 +10,6 @@ spec:
   rules:
     - matches:
         - path:
-            type: PathPrefix
             value: /mcp
       filters:
         - type: ExtensionRef
@@ -37,6 +36,5 @@ spec:
       port: 8443
       protocol: HTTPS
       tls:
-        mode: Terminate
         certificateRefs:
           - name: playwright-mcp-public-tls

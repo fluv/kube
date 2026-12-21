@@ -8,11 +8,7 @@ spec:
     - kind: ListenerSet
       name: telegram-trading
   rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /
-      backendRefs:
+    - backendRefs:
         - name: telegram-trading
           port: 3000
 ---
@@ -31,6 +27,5 @@ spec:
       port: 8443
       protocol: HTTPS
       tls:
-        mode: Terminate
         certificateRefs:
           - name: telegram-trading-public-tls

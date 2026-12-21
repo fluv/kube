@@ -65,12 +65,16 @@ when the app returns.
 
 ## Shared public Gateway
 
-The [public Gateway](../kube/traefik/public-gateway.yaml) accepts listeners
-from namespaces labelled `gateway.fluv.net/public-listeners: "true"`.
-Set that label in the app's Namespace manifest. Each app declares its hostname and Secret name
-in a local ListenerSet, and its paths and backends in an HTTPRoute attached to
-that ListenerSet. Basic Auth stays in the app namespace and is attached to
-protected paths using a Traefik Middleware filter.
+The [public Gateway](../kube/traefik/public-gateway.yaml) accepts ListenerSets
+from all namespaces. To publish an app, put a [ListenerSet and HTTPRoute](../zkzhome/httproute.yaml)
+alongside its Service. Point the ListenerSet at `gateway-public/public` and
+set the hostname and TLS Secret name there. Attach the HTTPRoute to the local
+ListenerSet. Routes default to the same namespace and match all paths unless
+restricted. Use a Traefik Middleware filter for paths that need Basic Auth.
+
+This homelab trusts anyone who can create ListenerSets with public TLS.
+[Traefik shares a certificate store](https://doc.traefik.io/traefik/v3.8/reference/routing-configuration/kubernetes/gateway-api/#listenersets)
+across listeners, so a certificate from one namespace can affect another.
 
 The parent Gateway specifies the issuer. cert-manager's ListenerSet
 integration creates and renews a Certificate in each app namespace. The new

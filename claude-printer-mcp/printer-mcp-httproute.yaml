@@ -10,7 +10,6 @@ spec:
   rules:
     - matches:
         - path:
-            type: PathPrefix
             value: /mcp
         - path:
             type: Exact
@@ -28,7 +27,6 @@ spec:
     # Keep these links outside Basic Auth and leave /metrics unrouted.
     - matches:
         - path:
-            type: PathPrefix
             value: /docs
       backendRefs:
         - name: printer-mcp
@@ -49,6 +47,5 @@ spec:
       port: 8443
       protocol: HTTPS
       tls:
-        mode: Terminate
         certificateRefs:
           - name: printer-mcp-public-tls

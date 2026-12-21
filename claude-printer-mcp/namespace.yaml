@@ -3,5 +3,4 @@ kind: Namespace
 metadata:
   name: claude-printer-mcp
   labels:
-    gateway.fluv.net/public-listeners: "true"
     prometheus: claude

@@ -10,7 +10,6 @@ spec:
   rules:
     - matches:
         - path:
-            type: PathPrefix
             value: /mcp
         - path:
             type: Exact
@@ -40,6 +39,5 @@ spec:
       port: 8443
       protocol: HTTPS
       tls:
-        mode: Terminate
         certificateRefs:
           - name: asda-mcp-public-tls

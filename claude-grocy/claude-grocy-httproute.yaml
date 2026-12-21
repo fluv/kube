@@ -8,11 +8,7 @@ spec:
     - kind: ListenerSet
       name: claude-grocy
   rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /
-      filters:
+    - filters:
         - type: ExtensionRef
           extensionRef:
             group: traefik.io
@@ -37,6 +33,5 @@ spec:
       port: 8443
       protocol: HTTPS
       tls:
-        mode: Terminate
         certificateRefs:
           - name: claude-grocy-public-tls

@@ -32,6 +32,5 @@ spec:
       port: 8443
       protocol: HTTPS
       tls:
-        mode: Terminate
         certificateRefs:
           - name: argocd-webhook-public-tls

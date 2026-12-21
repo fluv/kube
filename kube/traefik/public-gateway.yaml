@@ -7,19 +7,11 @@ metadata:
     cert-manager.io/cluster-issuer: letsencrypt-production
 spec:
   gatewayClassName: traefik-public
-  # Each approved namespace owns its HTTPS listener and can introduce TLS
-  # certificates into Traefik's shared certificate store.
   allowedListeners:
     namespaces:
-      from: Selector
-      selector:
-        matchLabels:
-          gateway.fluv.net/public-listeners: "true"
+      from: All
   listeners:
     # ServiceLB maps public port 80 to Traefik's web entrypoint.
     - name: http
       port: 8000
       protocol: HTTP
-      allowedRoutes:
-        namespaces:
-          from: Same
