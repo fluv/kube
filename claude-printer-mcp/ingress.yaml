@@ -1,40 +1,18 @@
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
 metadata:
   name: printer-mcp
   namespace: claude-printer-mcp
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-production
-    traefik.ingress.kubernetes.io/router.entrypoints: >-
-      web,
-      websecure
-    traefik.ingress.kubernetes.io/router.middlewares: >-
-      claude-printer-mcp-redirect-https@kubernetescrd,
-      claude-printer-mcp-mcp-auth@kubernetescrd
 spec:
-  ingressClassName: traefik
-  rules:
-    - host: printer.mcp.k3s.fluv.net
-      http:
-        paths:
-          # Two-path layout (mirrors claude-asda-mcp) rather than a single
-          # root prefix: /metrics deliberately not exposed externally because
-          # the ServiceMonitor scrapes it from inside the cluster.
-          - path: /mcp
-            pathType: Prefix
-            backend:
-              service:
-                name: printer-mcp
-                port:
-                  name: http
-          - path: /healthz
-            pathType: Exact
-            backend:
-              service:
-                name: printer-mcp
-                port:
-                  name: http
-  tls:
-    - hosts:
-        - printer.mcp.k3s.fluv.net
-      secretName: printer-mcp-k3s-fluv-net-tls
+  routes:
+    - match: Host(`printer.mcp.k3s.fluv.net`) && (Path(`/mcp`) || PathPrefix(`/mcp/`) || Path(`/healthz`))
+      middlewares:
+        - name: mcp-auth
+      services:
+        - name: printer-mcp
+          port: http
+    # The random document URL grants access to the PDF.
+    - match: Host(`printer.mcp.k3s.fluv.net`) && (Path(`/docs`) || PathPrefix(`/docs/`))
+      services:
+        - name: printer-mcp
+          port: http

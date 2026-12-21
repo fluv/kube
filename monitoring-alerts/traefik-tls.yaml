@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: traefik-tls
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: traefik-tls
+      rules:
+        - alert: TraefikCertificateExpiring
+          expr: traefik_tls_certs_not_after - time() < 14 * 24 * 3600
+          for: 10m
+          labels:
+            severity: warning
+            component: traefik
+          annotations:
+            summary: "Traefik certificate for {{ $labels.cn }} expires in {{ $value | humanizeDuration }} or has already expired"
+            description: Check ACME errors in the Traefik logs and HTTP reachability on port 80.

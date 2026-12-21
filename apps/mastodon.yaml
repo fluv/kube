@@ -88,18 +88,12 @@ spec:
         extraEnvVars:
           S3_FORCE_SINGLE_REQUEST: true
         ingress:
-          annotations:
-            cert-manager.io/cluster-issuer: "letsencrypt-production"
-            traefik.ingress.kubernetes.io/router.entrypoints: websecure
           ingressClassName: traefik
           hosts:
             - host: mastodon.zuzakistan.com
               paths:
                 - path: "/"
-          tls:
-            - secretName: mastodon-tls
-              hosts:
-                - mastodon.zuzakistan.com
+          tls: []
         elasticsearch:
           enabled: false
         postgresql:
