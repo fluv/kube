@@ -9,6 +9,8 @@ spec:
   destinations:
   - namespace: tailscale
     server: https://kubernetes.default.svc
+  - namespace: tailscale-pam
+    server: https://kubernetes.default.svc
   sourceRepos:
   - '*'
   clusterResourceWhitelist:

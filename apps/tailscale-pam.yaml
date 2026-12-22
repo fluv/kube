@@ -23,13 +23,13 @@ metadata:
   name: tailscale-pam
   namespace: argocd
 spec:
-  project: default
+  project: tailscale
   source:
     repoURL: https://borderzero.github.io/helm-charts
     chart: tailzero-connector
     targetRevision: 0.5.0
     helm:
-      values: |
+      valuesObject:
         fullnameOverride: tailzero
         image:
           override: ghcr.io/borderzero/tailzero@sha256:2f548e8b5929ce5522dd8f1d200e037ad6414fa0e874259cf7fcd195c9b406d0
