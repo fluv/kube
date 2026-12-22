@@ -1,0 +1,98 @@
+# Based on borderzero/helm-charts tailzero-connector 0.5.0 in token mode.
+# The admin provisions all three Secrets separately. See docs/tailscale-pam.md.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tailzero
+  namespace: tailscale-pam
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tailzero
+  namespace: tailscale-pam
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["tailzero-credentials", "tailzero-state"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch", "get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tailzero
+  namespace: tailscale-pam
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: tailzero
+subjects:
+  - kind: ServiceAccount
+    name: tailzero
+    namespace: tailscale-pam
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tailzero
+  namespace: tailscale-pam
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tailzero
+  template:
+    metadata:
+      labels:
+        app: tailzero
+    spec:
+      serviceAccountName: tailzero
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tailzero
+          # v0.2-131-g6af3149
+          image: ghcr.io/borderzero/tailzero@sha256:2f548e8b5929ce5522dd8f1d200e037ad6414fa0e874259cf7fcd195c9b406d0
+          args:
+            - -cache-k8s-namespace=tailscale-pam
+            - -cache-k8s-secret-name=tailzero-credentials
+            - -hostname=k3s-pam
+            - -statedir=/var/lib/tailzero
+            - -state-source=kube:tailzero-state
+          env:
+            - name: BORDER0_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: tailzero-token
+                  key: token
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: runtime
+              mountPath: /var/lib/tailzero
+      volumes:
+        - name: runtime
+          emptyDir: {}
