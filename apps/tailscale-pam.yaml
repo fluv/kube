@@ -1,3 +1,22 @@
+# The administrator creates this dedicated namespace with the bootstrap Secret.
+# Apply defaults before the chart creates its first pod.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-limits
+  namespace: tailscale-pam
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 25m
+        memory: 64Mi
+      default:
+        cpu: 500m
+        memory: 256Mi
+---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -6,15 +25,43 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/fluv/kube.git
-    targetRevision: HEAD
-    path: tailscale-pam
+    repoURL: https://borderzero.github.io/helm-charts
+    chart: tailzero-connector
+    targetRevision: 0.5.0
+    helm:
+      valuesObject:
+        fullnameOverride: tailzero
+        image:
+          override: ghcr.io/borderzero/tailzero@sha256:2f548e8b5929ce5522dd8f1d200e037ad6414fa0e874259cf7fcd195c9b406d0
+        rbac:
+          clusterRoleMode: none
+        config:
+          hostname: k3s-pam
+          inviteCode: "$(INVITE_CODE)"
+        extraEnv:
+          - name: INVITE_CODE
+            valueFrom:
+              secretKeyRef:
+                name: tailzero-bootstrap
+                key: inviteCode
   destination:
     server: https://kubernetes.default.svc
     namespace: tailscale-pam
+  # The chart creates these Secrets. The connector owns their contents.
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: tailzero-credentials
+      namespace: tailscale-pam
+      jsonPointers: ["/data"]
+    - group: ""
+      kind: Secret
+      name: tailzero-state
+      namespace: tailscale-pam
+      jsonPointers: ["/data"]
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
