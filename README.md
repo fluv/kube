@@ -95,6 +95,11 @@ action to make sure the state of the Kubernetes cluster aligns with the code
 you wrote.
 
 [Traefik](docs/traefik.md) serves public HTTPS and renews certificates.
+The [Tailscale PAM connector](docs/tailscale-pam.md) runs in `tailscale-pam`.
+An administrator provisions the `tailzero-bootstrap` Secret. The connector
+stores credentials and device state outside Git in `tailzero-credentials`
+and `tailzero-state`.
+
 Private services use the Tailscale operator.
 
 Small single-node workloads use the k3s **local-path provisioner**. Cloud-backed

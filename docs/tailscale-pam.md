@@ -10,13 +10,13 @@ the connector credentials and the pod's service account.
 ## Before merging
 
 1. In [Connectors](https://console.tailscale.com/admin/connectors), create a
-   dedicated connector for k3s-pam and generate a connector token. Use the
-   token, not the one-time invite code. Skip the generated Helm install.
+   dedicated connector for k3s-pam and select Kubernetes.
+   Use the invite code from the console. Skip the generated Helm install.
    Leave services and discovery disabled.
 2. From a trusted Bash session with the intended cluster admin context,
    check the context and run the following once. Stop if the namespace or
    any Secret already exists and inspect ownership before continuing.
-   The last command reads the token with echo disabled.
+   The last command reads the invite code with echo disabled.
 
 ```bash
 kubectl config current-context
@@ -27,18 +27,18 @@ kubectl config current-context
   set -eu
   set +x
   kubectl create namespace tailscale-pam
-  kubectl -n tailscale-pam create secret generic tailzero-credentials
-  kubectl -n tailscale-pam create secret generic tailzero-state
-  IFS= read -rs -p 'Connector token> ' token
+  IFS= read -rs -p 'Invite code> ' code
   echo
-  test -n "$token"
-  printf '%s' "$token" | kubectl -n tailscale-pam create secret generic tailzero-token --from-file=token=/dev/stdin
+  test -n "$code"
+  printf '%s' "$code" | kubectl -n tailscale-pam create secret generic tailzero-bootstrap --from-file=inviteCode=/dev/stdin
 )
 ```
 
-The empty Secrets hold the credential cache and node identity across pod
-replacements. Precreating them avoids granting namespace-wide Secret creation.
-Keep all three outside Argo CD. A missing token blocks container startup.
+Kubernetes expands `$(INVITE_CODE)` from that Secret in the process arguments.
+Keep the bootstrap Secret present for restarts. The one-time code can be visible
+to process inspection. Never paste the generated install command into Git or logs.
+Argo CD creates two empty Secrets. The connector writes credentials and device
+state to them. Keep their data out of Git and avoid replace or force syncs.
 
 ## Verify after merge
 
@@ -58,5 +58,14 @@ in Tailscale. Revert the application and manifests through a PR. The application
 has no cascade finalizer, so explicitly check for a remaining deployment and
 arrange admin cleanup of the namespace and stored identity.
 
-The deployment follows [upstream token mode](https://github.com/borderzero/helm-charts/tree/a80500dc5e0b03cc4573656da19f98c8c61d7442/charts/tailzero-connector)
-without the chart's default API admin binding or Helm-managed token.
+## Chart updates
+
+Run `sh tailscale-pam/chart/render.sh` with Helm 3 after changing the pinned
+chart URL or values. Commit the generated connector.yaml with the inputs.
+Review `kubectl kustomize tailscale-pam` before pushing. The overlay enforces
+non-root execution, sets resource bounds and removes Secret creation. The
+[upstream chart](https://github.com/borderzero/helm-charts/tree/a80500dc5e0b03cc4573656da19f98c8c61d7442/charts/tailzero-connector)
+does not expose those settings. Argo CD needs no global Helm plugin.
+
+Cluster-wide KubePodCrashLooping and KubeDeploymentReplicasMismatch rules
+cover process and replica failures. They cannot verify PAM connectivity.

@@ -1,76 +1,143 @@
-# Based on borderzero/helm-charts tailzero-connector 0.5.0 in token mode.
-# The admin provisions all three Secrets separately. See docs/tailscale-pam.md.
+---
+# Source: tailzero-connector/templates/service_account.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: tailzero
   namespace: tailscale-pam
+  labels:
+    helm.sh/chart: tailzero-connector-0.5.0
+    app.kubernetes.io/name: tailzero-connector
+    app.kubernetes.io/instance: tailscale-pam
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
 ---
+# Source: tailzero-connector/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tailzero-credentials
+  namespace: tailscale-pam
+  labels:
+    helm.sh/chart: tailzero-connector-0.5.0
+    app.kubernetes.io/name: tailzero-connector
+    app.kubernetes.io/instance: tailscale-pam
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+---
+# Source: tailzero-connector/templates/state-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tailzero-state
+  namespace: tailscale-pam
+  labels:
+    helm.sh/chart: tailzero-connector-0.5.0
+    app.kubernetes.io/name: tailzero-connector
+    app.kubernetes.io/instance: tailscale-pam
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
+type: Opaque
+---
+# Source: tailzero-connector/templates/role.yaml
+# The connector needs to manage two Secrets in the release namespace:
+#   - the credential cache secret (connector token + Tailscale auth key), and
+#   - the state secret (the Tailscale node key / machine identity, via the kube: store).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: tailzero
+  name: tailzero-secret-manager
   namespace: tailscale-pam
+  labels:
+    helm.sh/chart: tailzero-connector-0.5.0
+    app.kubernetes.io/name: tailzero-connector
+    app.kubernetes.io/instance: tailscale-pam
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
 rules:
+  # Allow creating any secret in the namespace.
+  # This is as granular as the "create" verb can be.
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["tailzero-credentials", "tailzero-state"]
-    verbs: ["get", "update", "patch"]
+    verbs: ["create"]
+  # Allow managing only this release's credential cache and state secrets.
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames:
+      - "tailzero-credentials"
+      - "tailzero-state"
+    verbs: ["get", "list", "update", "patch"]
+  # The kube: state store writes status Events about its own Pod (non-fatal if absent).
   - apiGroups: [""]
     resources: ["events"]
     verbs: ["create", "patch", "get"]
 ---
+# Source: tailzero-connector/templates/role_binding.yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: tailzero
+  name: tailzero-secret-manager
   namespace: tailscale-pam
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: tailzero
+  labels:
+    helm.sh/chart: tailzero-connector-0.5.0
+    app.kubernetes.io/name: tailzero-connector
+    app.kubernetes.io/instance: tailscale-pam
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
 subjects:
   - kind: ServiceAccount
     name: tailzero
     namespace: tailscale-pam
+roleRef:
+  kind: Role
+  name: tailzero-secret-manager
+  apiGroup: rbac.authorization.k8s.io
 ---
+# Source: tailzero-connector/templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: tailzero
   namespace: tailscale-pam
+  labels:
+    helm.sh/chart: tailzero-connector-0.5.0
+    app.kubernetes.io/name: tailzero-connector
+    app.kubernetes.io/instance: tailscale-pam
+    app.kubernetes.io/version: "latest"
+    app.kubernetes.io/managed-by: Helm
 spec:
-  replicas: 1
+  # Recreate so only one connector pod runs at a time. Two pods would contend for
+  # the same kube state Secret (the Tailscale node identity); RollingUpdate would
+  # surge a second pod and momentarily duplicate the machine.
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: tailzero
+      app.kubernetes.io/name: tailzero-connector
+      app.kubernetes.io/instance: tailscale-pam
   template:
     metadata:
       labels:
-        app: tailzero
+        app.kubernetes.io/name: tailzero-connector
+        app.kubernetes.io/instance: tailscale-pam
     spec:
       serviceAccountName: tailzero
-      securityContext:
-        seccompProfile:
-          type: RuntimeDefault
       containers:
-        - name: tailzero
-          # v0.2-131-g6af3149
-          image: ghcr.io/borderzero/tailzero@sha256:2f548e8b5929ce5522dd8f1d200e037ad6414fa0e874259cf7fcd195c9b406d0
+        - name: tailzero-connector
+          image: "ghcr.io/borderzero/tailzero@sha256:2f548e8b5929ce5522dd8f1d200e037ad6414fa0e874259cf7fcd195c9b406d0"
+          imagePullPolicy: Always
           args:
-            - -cache-k8s-namespace=tailscale-pam
-            - -cache-k8s-secret-name=tailzero-credentials
-            - -hostname=k3s-pam
-            - -statedir=/var/lib/tailzero
-            - -state-source=kube:tailzero-state
+            - "-border0-invite-code=$(INVITE_CODE)"
+            - "-cache-k8s-namespace=tailscale-pam"
+            - "-cache-k8s-secret-name=tailzero-credentials"
+            - "-hostname=k3s-pam"
+            - "-statedir=/var/lib/tailzero"
+            # Persist the Tailscale node identity in a Kubernetes Secret (not on the
+            # ephemeral pod disk), so a restart reconnects the same machine.
+            - "-state-source=kube:tailzero-state"
           env:
-            - name: BORDER0_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: tailzero-token
-                  key: token
+            # Consumed by the kube state store for status Events.
             - name: POD_NAME
               valueFrom:
                 fieldRef:
@@ -79,20 +146,16 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.uid
-          resources:
-            requests:
-              cpu: 25m
-              memory: 64Mi
-            limits:
-              cpu: 500m
-              memory: 256Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: ["ALL"]
+            - name: INVITE_CODE
+              valueFrom:
+                secretKeyRef:
+                  key: inviteCode
+                  name: tailzero-bootstrap
           volumeMounts:
-            - name: runtime
+            - name: tailzero-state
               mountPath: /var/lib/tailzero
       volumes:
-        - name: runtime
+        # Ephemeral: only runtime/log files live here now. The Tailscale node
+        # identity is persisted in the kube state Secret (see -state above).
+        - name: tailzero-state
           emptyDir: {}
