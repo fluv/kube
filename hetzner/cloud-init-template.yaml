@@ -15,9 +15,9 @@
 #
 # Nodes have a public IPv4 (HCLOUD_PUBLIC_IPV4=true) and are attached to the
 # k3s-private Hetzner private network (interface enp7s0, 10.30.0.0/16).
-# Tailscale carries control-plane traffic (kubelet ↔ API server) and enables
-# Pi/saraneth to reach hcloud overlay addresses. Pod-to-pod traffic between
-# hcloud nodes travels directly over the private network, bypassing Tailscale.
+# Tailscale carries agent connections to the API server and enables
+# Pi/saraneth to reach hcloud overlay addresses. Kubelet scrapes and pod traffic between
+# hcloud nodes travel directly over the private network, bypassing Tailscale.
 # See docs/network-allocations.md for the full address plan.
 #
 # Access:
@@ -87,7 +87,7 @@ runcmd:
   - tailscale set --ssh
 
   # Join the cluster as an agent node.
-  # --node-ip: register the Tailscale IP so the control plane can reach this node.
+  # --node-ip: reuse PRIVATE_IP from the route step above (runcmd shares one shell).
   # --flannel-iface: route pod overlay traffic over the private network for
   #   hcloud-to-hcloud efficiency; Pi/saraneth reach the VTEP via Tailscale subnet routes.
   # --kubelet-arg=provider-id: tells hcloud CCM which Hetzner server this is.
@@ -108,7 +108,7 @@ runcmd:
     K3S_TOKEN=__K3S_TOKEN__
     sh -s - agent
     --kubelet-arg=provider-id=hcloud://$(curl -sf http://169.254.169.254/hetzner/v1/metadata/instance-id)
-    --node-ip=$(tailscale ip -4)
+    --node-ip="${PRIVATE_IP}"
     --node-external-ip=$(curl -sf http://169.254.169.254/hetzner/v1/metadata/public-ipv4)
     --flannel-iface=enp7s0
     --node-label=instance.hetzner.cloud/provided-by=cloud
