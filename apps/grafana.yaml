@@ -13,10 +13,8 @@ metadata:
       namespaces, so additional Prometheuses/Lokis can register themselves
       by dropping a labelled ConfigMap in their own namespace.
 
-      Database: CNPG Postgres cluster `grafana-postgres` (provisioned via
-      `kube/pgclusters/grafana.yaml`). The Grafana pod has no persistence
-      of its own — all state lives in Postgres, so Deployment restarts are
-      cheap and RollingUpdate is safe.
+      SQLite on the control plane. Git Sync pulls dashboards from the
+      public fluv/grafana repository without credentials or write access.
 spec:
   project: logging
   destination:
@@ -30,12 +28,10 @@ spec:
       valuesObject:
         priorityClassName: cluster-low
         replicas: 1
-        podAnnotations:
-          cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
-        # Plugins are reinstalled on every container start (persistence is
-        # disabled), so this list is the source of truth — the catalogue UI
-        # install button is unusable because anonymous auth can't grant the
-        # server-admin role plugin installation requires.
+        deploymentStrategy:
+          type: Recreate
+        nodeSelector:
+          node-role.kubernetes.io/control-plane: "true"
         plugins:
           - ventura-psychrometric-panel
         resources:
@@ -45,12 +41,44 @@ spec:
           limits:
             memory: 512Mi
         persistence:
+          enabled: true
+          type: pvc
+          storageClassName: local-path
+          size: 1Gi
+          accessModes:
+            - ReadWriteOnce
+        # k3s local-path creates a writable directory. Avoid a root init container.
+        initChownData:
           enabled: false
-        envValueFrom:
-          GF_DATABASE_PASSWORD:
-            secretKeyRef:
-              name: grafana-postgres-app
-              key: password
+        extraObjects:
+          - apiVersion: v1
+            kind: ConfigMap
+            metadata:
+              name: grafana-git-sync
+            data:
+              repository.yaml: |
+                apiVersion: provisioning.grafana.app/v0alpha1
+                kind: Repository
+                metadata:
+                  name: repository-cce9162
+                  namespace: default
+                spec:
+                  title: fluv/grafana
+                  type: git
+                  git:
+                    url: https://github.com/fluv/grafana.git
+                    branch: main
+                    path: ''
+                  workflows: []
+                  sync:
+                    enabled: true
+                    intervalSeconds: 60
+                    target: folderless
+        extraConfigmapMounts:
+          - name: git-sync
+            configMap: grafana-git-sync
+            mountPath: /etc/grafana/bootstrap
+            readOnly: true
         ingress:
           enabled: true
           ingressClassName: tailscale
@@ -88,11 +116,11 @@ spec:
           server:
             root_url: "https://grafana.gentoo-mine.ts.net/"
           database:
-            type: postgres
-            host: grafana-postgres-rw.grafana.svc.cluster.local:5432
-            name: app
-            user: app
-            ssl_mode: disable
+            type: sqlite3
+          paths:
+            permitted_provisioning_paths: /etc/grafana/bootstrap
+          provisioning:
+            bootstrap_path: /etc/grafana/bootstrap
         admin:
           existingSecret: ""
         datasources:
