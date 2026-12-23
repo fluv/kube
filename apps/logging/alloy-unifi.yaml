@@ -79,6 +79,8 @@ spec:
               name: alloy-unifi
               annotations:
                 tailscale.com/hostname: alloy-unifi
+                # Required for syslog packets with the gateway’s original LAN source IP.
+                tailscale.com/proxy-class: accept-routes
                 tailscale.com/tags: "tag:syslog"
             spec:
               type: LoadBalancer

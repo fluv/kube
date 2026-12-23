@@ -22,10 +22,15 @@ this entry into the existing `tagOwners` map, retaining other owners.
 ```
 
 Review existing wildcard grants. Allow only the intended sender to reach
-`tag:syslog` on `udp:1514`. A routed gateway can use its LAN /32 as the
-source if the tailnet recognises the subnet and routing preserves that IP.
-The operator [sets custom tags at proxy creation](https://tailscale.com/docs/kubernetes-operator/reference/tags).
-The application does not configure LAN routes or tailnet policy.
+`tag:syslog` on `udp:1514`. For routed traffic, use the gateway’s LAN /32 as
+the source and preserve the source address through the subnet router.
+Configure [custom tags at proxy creation](https://tailscale.com/docs/kubernetes-operator/reference/tags).
+
+Use the `accept-routes` ProxyClass to enable subnet routes inside a proxy pod.
+For UniFi, this setting is necessary for packets from the gateway’s LAN IP.
+All approved routes visible to the proxy are in scope. Keep grants narrow
+and check for overlaps with cluster networks. Only the syslog Service
+uses this class here. Host routing is unchanged.
 
 ## Verify after sync
 
@@ -33,6 +38,9 @@ The application does not configure LAN routes or tailnet policy.
    `kubectl -n alloy get svc alloy-unifi`. Confirm the proxy has
    `tag:syslog` in Tailscale. Use the assigned Tailscale IPv4 address as
    the destination once the route from the gateway is working.
+   Check the Service annotation `tailscale.com/proxy-class` is
+   `accept-routes` and the Service condition is `TailscaleProxyReady=True`.
+   A handshake alone does not confirm delivery of routed packets.
 2. In [UniFi Network](https://help.ui.com/hc/en-us/articles/33349041044119-UniFi-System-Logs-SIEM-Integration),
    select **Integration → System Logging / SIEM → SIEM Server**, choose
    categories and set UDP port 1514. Trigger an event in a selected category.
