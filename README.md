@@ -119,8 +119,8 @@ instance pinned to the Pi. Both are surfaced through a
 `grafana.gentoo-mine.ts.net` with anonymous admin access — no login, no public
 ingress. Tailscale ACLs are the access boundary.
 
-Grafana runs a single replica with SQLite on a 1 GiB `local-path` claim on
-the control plane. Upgrades stop the old pod before starting the new one.
+Grafana runs a single-replica StatefulSet with SQLite on a 1 GiB `local-path` claim on
+the control plane. Updates stop `grafana-0` before its replacement starts.
 [Grafana's bootstrap directory](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#bootstrap_path)
 loads the Repository from the `grafana-git-sync` ConfigMap. Git Sync reads
 [fluv/grafana](https://github.com/fluv/grafana) every minute without a key.
@@ -131,12 +131,13 @@ The 1 GiB request does not enforce a disk quota. The local directory
 shares the node filesystem monitored by `NodeRuntimeFilesystemNearlyFull`.
 
 Before retiring `kube/pgclusters/grafana.yaml`, check the first rollout
-with the new, empty claim. Verify `grafana/grafana` is bound to `local-path`,
+with the new, empty claim. Verify `grafana/storage-grafana-0` is bound to `local-path`,
 both the bootstrap and dashboard repositories report successful sync in
 Grafana, and dashboard counts match the repository. Open dashboards with
 Prometheus and Loki panels and confirm they return data. Check again after
-a pod restart. Until then, revert the Grafana Application change through
-Git to reconnect to the retained PostgreSQL database if needed.
+a pod restart. Until then, restore `apps/grafana.yaml` from before PR #884
+through Git to reconnect to the retained PostgreSQL database if needed.
+The StatefulSet retains its claim on deletion.
 
 The cluster Prometheus retains 8 days of metrics on a 30 GiB Hetzner Cloud
 volume (`hcloud-volumes`). A 22 GB `retentionSize` cap sits above the ~16 GB
