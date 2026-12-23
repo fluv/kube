@@ -7,11 +7,9 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
     kubernetes.io/description: |
       Grafana exposed on the tailnet (`grafana.gentoo-mine.ts.net`) with
-      anonymous Admin — no auth, no public ingress. Datasources for Loki and
-      the existing Prometheus are bootstrapped in values; the sidecar also
-      watches ConfigMaps labelled `grafana_datasource=1` across all
-      namespaces, so additional Prometheuses/Lokis can register themselves
-      by dropping a labelled ConfigMap in their own namespace.
+      anonymous Admin — no auth, no public ingress.
+      All five data sources load from the chart at startup. Add new
+      sources to datasources.yaml below and keep data source UIDs stable.
 
       SQLite on the control plane. Git Sync pulls dashboards from the
       public fluv/grafana repository without credentials or write access.
@@ -152,6 +150,14 @@ spec:
                 isDefault: false
                 jsonData:
                   timeInterval: 30s
+              - name: Claude Prometheus
+                uid: claude-prometheus
+                type: prometheus
+                access: proxy
+                url: http://prometheus-claude.claude.svc.cluster.local:9090
+                isDefault: false
+                jsonData:
+                  timeInterval: 15s
               - name: Tempo
                 uid: tempo
                 type: tempo
@@ -165,12 +171,7 @@ spec:
                     datasourceUid: loki
         sidecar:
           datasources:
-            enabled: true
-            label: grafana_datasource
-            labelValue: "1"
-            searchNamespace: ALL
-            resource: configmap
-            reloadURL: "http://127.0.0.1:3000/api/admin/provisioning/datasources/reload"
+            enabled: false
           dashboards:
             enabled: false
             label: grafana_dashboard
