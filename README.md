@@ -28,8 +28,8 @@ remain paused; Pending workloads are expected until capacity and secrets are rea
 
 Longhorn is retired from the desired configuration. Grafana's former PostgreSQL
 cluster retains both 10 GiB Hetzner volumes for rollback during the SQLite
-cutover. Local-path data belongs to the
-node and does not replicate or follow workloads to another node. Hetzner block
+cutover. Local-path data belongs to the node and does not replicate or
+follow workloads to another node. Hetzner block
 storage remains available as an explicit option once cloud credentials are ready.
 See [the recovery configuration and handoff](docs/hetzner-recovery.md) for the
 ordered retirement of the paused live Longhorn installation and node settings.
@@ -127,6 +127,8 @@ loads the Repository from the `grafana-git-sync` ConfigMap. Git Sync reads
 Submit dashboard changes there by PR. Saving back to Git from Grafana is
 disabled. A fresh database loses UI-only state such as preferences and
 annotations. If the node is lost, the local claim needs replacement.
+The 1 GiB request does not enforce a disk quota. The local directory
+shares the node filesystem monitored by `NodeRuntimeFilesystemNearlyFull`.
 
 Before retiring `kube/pgclusters/grafana.yaml`, check the first rollout
 with the new, empty claim. Verify `grafana/grafana` is bound to `local-path`,
