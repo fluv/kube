@@ -41,6 +41,12 @@ The application does not configure LAN routes or tailnet policy.
    `{job="unifi"}` for other formats. If empty, check the proxy IP and
    grants, then compare proxy pod labels in the tailscale namespace with
    the receiver NetworkPolicy and inspect Alloy delivery errors.
+4. In Prometheus check `up{job="alloy-unifi"} == 1` and compare
+   `loki_source_syslog_entries_total{job="alloy-unifi"}` before and after
+   a test event. A rising counter with no matching Loki event points to
+   delivery or query problems. No increase points to the path into Alloy.
+   UniFi only sends selected events, so a quiet interval alone does not
+   indicate failure. Repeat this check after route or policy changes.
 
 Alloy uses receipt time and removes a leading syslog priority field.
 Event details stay in the message body. Treat access to Loki as access to
