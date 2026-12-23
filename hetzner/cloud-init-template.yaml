@@ -15,9 +15,9 @@
 #
 # Nodes have a public IPv4 (HCLOUD_PUBLIC_IPV4=true) and are attached to the
 # k3s-private Hetzner private network (interface enp7s0, 10.30.0.0/16).
-# Tailscale carries control-plane traffic (kubelet ↔ API server) and enables
-# Pi/saraneth to reach hcloud overlay addresses. Pod-to-pod traffic between
-# hcloud nodes travels directly over the private network, bypassing Tailscale.
+# Tailscale carries agent connections to the API server and enables
+# Pi/saraneth to reach hcloud overlay addresses. Kubelet scrapes and pod traffic between
+# hcloud nodes travel directly over the private network, bypassing Tailscale.
 # See docs/network-allocations.md for the full address plan.
 #
 # Access:
@@ -55,7 +55,17 @@ runcmd:
   # The interface is present at boot (network attached at VM creation time)
   # but DHCP assignment takes a few seconds. enp7s0 is the consistent name for
   # the secondary VirtIO NIC on Hetzner Ubuntu 24.04 images (PCI bus 7, slot 0).
-  - until ip addr show enp7s0 2>/dev/null | grep -q 'inet '; do sleep 2; done
+  - |
+    for attempt in $(seq 1 60); do
+      PRIVATE_IP=$(ip -4 -o addr show dev enp7s0 scope global 2>/dev/null |
+        awk '$4 ~ /^10[.]30[.]/ {split($4,a,"/"); print a[1]; exit}')
+      [ -n "$PRIVATE_IP" ] && break
+      sleep 2
+    done
+    if [ -z "$PRIVATE_IP" ]; then
+      echo "No Hetzner private IPv4 on enp7s0 after 120 seconds" >&2
+      exit 1
+    fi
 
   # Loose rp_filter: pod traffic from Pi/saraneth arrives via Tailscale subnet
   # routes on tailscale0, but the reverse route to those pod source IPs
@@ -79,7 +89,6 @@ runcmd:
   # to the local prefs store; the prefs check is immediate and doesn't require
   # waiting for propagation to remote peers. See fluv/kube#499.
   - |
-    PRIVATE_IP=$(ip -4 addr show enp7s0 | awk '/inet /{split($2,a,"/"); print a[1]; exit}')
     until tailscale set --advertise-routes="${PRIVATE_IP}/32" 2>/dev/null &&
           tailscale debug prefs 2>/dev/null | grep -qF "${PRIVATE_IP}"; do
       sleep 2
@@ -87,7 +96,7 @@ runcmd:
   - tailscale set --ssh
 
   # Join the cluster as an agent node.
-  # --node-ip: register the Tailscale IP so the control plane can reach this node.
+  # --node-ip: use the same private IP as Flannel for kubelet scrapes.
   # --flannel-iface: route pod overlay traffic over the private network for
   #   hcloud-to-hcloud efficiency; Pi/saraneth reach the VTEP via Tailscale subnet routes.
   # --kubelet-arg=provider-id: tells hcloud CCM which Hetzner server this is.
@@ -108,7 +117,7 @@ runcmd:
     K3S_TOKEN=__K3S_TOKEN__
     sh -s - agent
     --kubelet-arg=provider-id=hcloud://$(curl -sf http://169.254.169.254/hetzner/v1/metadata/instance-id)
-    --node-ip=$(tailscale ip -4)
+    --node-ip="${PRIVATE_IP}"
     --node-external-ip=$(curl -sf http://169.254.169.254/hetzner/v1/metadata/public-ipv4)
     --flannel-iface=enp7s0
     --node-label=instance.hetzner.cloud/provided-by=cloud
