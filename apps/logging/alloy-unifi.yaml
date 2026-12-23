@@ -18,7 +18,7 @@ spec:
   source:
     repoURL: https://github.com/grafana/alloy.git
     path: operations/helm/charts/alloy
-    targetRevision: 0a1ef373ffcf94909f14d2039fff8ed90b50b99f
+    targetRevision: v1.23.0
     helm:
       values: |
         crds:
