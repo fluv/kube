@@ -111,7 +111,8 @@ three minutes. The chart manages its admission webhook certificate.
 Logs are collected cluster-wide by [**Grafana Alloy**](https://grafana.com/docs/alloy/)
 running as a DaemonSet, which tails `/var/log/pods` on each node and ships the
 streams to a single-binary [**Grafana Loki**](https://grafana.com/oss/loki/)
-instance pinned to the Pi. Both are surfaced through a
+instance. A separate [UniFi SIEM receiver](docs/unifi-syslog.md) sends
+UDP syslog from the gateway to Loki via Alloy. Logs are available through a
 [**Grafana**](https://grafana.com/) instance exposed on the tailnet at
 `grafana.gentoo-mine.ts.net` with anonymous admin access — no login, no public
 ingress. Tailscale ACLs are the access boundary.

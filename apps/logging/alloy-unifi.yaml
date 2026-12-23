@@ -1,0 +1,141 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy-unifi
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    kubernetes.io/description: |
+      Receive UniFi SIEM datagrams over Tailscale and forward to Loki.
+      Isolate experimental raw syslog support from cluster pod logging.
+spec:
+  project: logging
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: alloy
+  source:
+    repoURL: https://github.com/grafana/alloy.git
+    path: operations/helm/charts/alloy
+    targetRevision: 0a1ef373ffcf94909f14d2039fff8ed90b50b99f
+    helm:
+      values: |
+        crds:
+          create: false
+        rbac:
+          create: false
+        serviceAccount:
+          automountServiceAccountToken: false
+        configReloader:
+          enabled: false
+        controller:
+          type: deployment
+          replicas: 1
+          priorityClassName: cluster-low
+        alloy:
+          stabilityLevel: experimental
+          enableReporting: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          configMap:
+            content: |
+              loki.source.syslog "unifi" {
+                listener {
+                  address            = "0.0.0.0:1514"
+                  protocol           = "udp"
+                  syslog_format      = "raw"
+                  max_message_length = 65536
+                  labels             = { job = "unifi" }
+                }
+                forward_to = [loki.write.local.receiver]
+              }
+
+              loki.write "local" {
+                endpoint {
+                  url = "http://loki.loki.svc.cluster.local:3100/loki/api/v1/push"
+                }
+              }
+        # The chart's default Service also publishes the Alloy HTTP interface.
+        service:
+          enabled: false
+        extraObjects:
+          - apiVersion: v1
+            kind: Service
+            metadata:
+              name: alloy-unifi
+              annotations:
+                tailscale.com/hostname: alloy-unifi
+                tailscale.com/tags: "tag:syslog"
+            spec:
+              type: LoadBalancer
+              loadBalancerClass: tailscale
+              allocateLoadBalancerNodePorts: false
+              selector:
+                app.kubernetes.io/name: alloy
+                app.kubernetes.io/instance: alloy-unifi
+              ports:
+                - name: syslog
+                  protocol: UDP
+                  port: 1514
+          - apiVersion: monitoring.coreos.com/v1
+            kind: PodMonitor
+            metadata:
+              name: alloy-unifi
+            spec:
+              jobLabel: app.kubernetes.io/instance
+              selector:
+                matchLabels:
+                  app.kubernetes.io/name: alloy
+                  app.kubernetes.io/instance: alloy-unifi
+              podMetricsEndpoints:
+                - port: http-metrics
+        networkPolicy:
+          enabled: true
+          policyTypes: [Ingress]
+          # Leave DNS and Loki egress unrestricted by this ingress policy.
+          egress: []
+          ingress:
+            - from:
+                - namespaceSelector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: tailscale
+                  podSelector:
+                    matchLabels:
+                      tailscale.com/managed: "true"
+                      tailscale.com/parent-resource: alloy-unifi
+                      tailscale.com/parent-resource-ns: alloy
+                      tailscale.com/parent-resource-type: svc
+              ports:
+                - protocol: UDP
+                  port: 1514
+            - from:
+                - namespaceSelector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: monitoring
+                  podSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: prometheus
+                      app.kubernetes.io/instance: prometheus-kube-prometheus
+              ports:
+                - protocol: TCP
+                  port: 12345
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
