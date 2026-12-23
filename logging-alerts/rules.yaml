@@ -7,6 +7,36 @@ metadata:
     release: prometheus
 spec:
   groups:
+    - name: grafana-git-sync
+      rules:
+        # A successful local bootstrap job says nothing about remote polling.
+        # The Git client still checks refs when there are no new commits.
+        - alert: GrafanaGitPollingStalled
+          expr: |
+            (sum(up{namespace="grafana",service="grafana"}) > 0)
+            unless
+            (sum(increase(grafana_provisioning_git_client_http_requests_total{
+              namespace="grafana",repository_type="git",operation="smart-info",status_code="200"
+            }[10m])) > 0)
+          for: 5m
+          labels:
+            severity: warning
+            component: grafana
+          annotations:
+            summary: "Grafana has stopped checking Git for dashboard updates"
+            description: "Check the bootstrap and fluv/grafana repositories, GitHub reachability and Git Sync metrics. Grafana is reachable but no successful Git ref check was observed."
+        - alert: GrafanaProvisioningPullFailed
+          expr: |
+            sum(increase(grafana_provisioning_jobs_processed_total{
+              namespace="grafana",action="pull",outcome!="success"
+            }[15m])) > 0
+          labels:
+            severity: warning
+            component: grafana
+          annotations:
+            summary: "Grafana reported an unsuccessful provisioning pull"
+            description: "Check the bootstrap and dashboard repository job history for import errors. Dashboards may be stale even if GitHub is reachable."
+
     - name: loki-storage
       rules:
         - alert: LokiPVCNearlyFull

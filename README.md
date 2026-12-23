@@ -26,11 +26,10 @@ https://argocd.gentoo-mine.ts.net/. Reconciliation concurrency is limited to kee
 the Kubernetes API responsive. Botsnack, the descheduler and the cloud controller
 remain paused; Pending workloads are expected until capacity and secrets are ready.
 
-Longhorn is retired from the desired configuration. Grafana's PostgreSQL cluster
-explicitly requests 10 GiB Hetzner block volumes through `hcloud-volumes`, rather
-than inheriting a default storage class. Fresh, explicitly named
-`local-path` claims replace its empty volumes. Local-path data belongs to the
-node and does not replicate or follow workloads to another node. Hetzner block
+Longhorn is retired from the desired configuration. Grafana's former PostgreSQL
+cluster retains both 10 GiB Hetzner volumes for rollback during the SQLite
+cutover. Local-path data belongs to the node and does not replicate or
+follow workloads to another node. Hetzner block
 storage remains available as an explicit option once cloud credentials are ready.
 See [the recovery configuration and handoff](docs/hetzner-recovery.md) for the
 ordered retirement of the paused live Longhorn installation and node settings.
@@ -118,7 +117,26 @@ streams to a single-binary [**Grafana Loki**](https://grafana.com/oss/loki/)
 instance pinned to the Pi. Both are surfaced through a
 [**Grafana**](https://grafana.com/) instance exposed on the tailnet at
 `grafana.gentoo-mine.ts.net` with anonymous admin access — no login, no public
-ingress; Tailscale ACLs are the access boundary.
+ingress. Tailscale ACLs are the access boundary.
+
+Grafana runs a single replica with SQLite on a 1 GiB `local-path` claim on
+the control plane. Upgrades stop the old pod before starting the new one.
+[Grafana's bootstrap directory](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#bootstrap_path)
+loads the Repository from the `grafana-git-sync` ConfigMap. Git Sync reads
+[fluv/grafana](https://github.com/fluv/grafana) every minute without a key.
+Submit dashboard changes there by PR. Saving back to Git from Grafana is
+disabled. A fresh database loses UI-only state such as preferences and
+annotations. If the node is lost, the local claim needs replacement.
+The 1 GiB request does not enforce a disk quota. The local directory
+shares the node filesystem monitored by `NodeRuntimeFilesystemNearlyFull`.
+
+Before retiring `kube/pgclusters/grafana.yaml`, check the first rollout
+with the new, empty claim. Verify `grafana/grafana` is bound to `local-path`,
+both the bootstrap and dashboard repositories report successful sync in
+Grafana, and dashboard counts match the repository. Open dashboards with
+Prometheus and Loki panels and confirm they return data. Check again after
+a pod restart. Until then, revert the Grafana Application change through
+Git to reconnect to the retained PostgreSQL database if needed.
 
 The cluster Prometheus retains 8 days of metrics on a 30 GiB Hetzner Cloud
 volume (`hcloud-volumes`). A 22 GB `retentionSize` cap sits above the ~16 GB
