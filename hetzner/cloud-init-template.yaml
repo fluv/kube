@@ -51,23 +51,11 @@ runcmd:
   # Wait for Tailscale to assign an IP before attempting to reach the k3s API
   - until tailscale ip -4 2>/dev/null; do sleep 2; done
 
-  # cloud-init runs runcmd as one shell script. Keep PRIVATE_IP in scope for
-  # both the Tailscale route advertisement and the k3s agent install below.
   # Wait for the Hetzner private network interface (enp7s0) to receive an IP.
   # The interface is present at boot (network attached at VM creation time)
   # but DHCP assignment takes a few seconds. enp7s0 is the consistent name for
   # the secondary VirtIO NIC on Hetzner Ubuntu 24.04 images (PCI bus 7, slot 0).
-  - |
-    for attempt in $(seq 1 60); do
-      PRIVATE_IP=$(ip -4 -o addr show dev enp7s0 scope global 2>/dev/null |
-        awk '$4 ~ /^10[.]30[.]/ {split($4,a,"/"); print a[1]; exit}')
-      [ -n "$PRIVATE_IP" ] && break
-      sleep 2
-    done
-    if [ -z "$PRIVATE_IP" ]; then
-      echo "No Hetzner private IPv4 on enp7s0 after 120 seconds" >&2
-      exit 1
-    fi
+  - until ip addr show enp7s0 2>/dev/null | grep -q 'inet '; do sleep 2; done
 
   # Loose rp_filter: pod traffic from Pi/saraneth arrives via Tailscale subnet
   # routes on tailscale0, but the reverse route to those pod source IPs
@@ -91,6 +79,7 @@ runcmd:
   # to the local prefs store; the prefs check is immediate and doesn't require
   # waiting for propagation to remote peers. See fluv/kube#499.
   - |
+    PRIVATE_IP=$(ip -4 addr show enp7s0 | awk '/inet /{split($2,a,"/"); print a[1]; exit}')
     until tailscale set --advertise-routes="${PRIVATE_IP}/32" 2>/dev/null &&
           tailscale debug prefs 2>/dev/null | grep -qF "${PRIVATE_IP}"; do
       sleep 2
@@ -98,7 +87,7 @@ runcmd:
   - tailscale set --ssh
 
   # Join the cluster as an agent node.
-  # --node-ip: use the same private IP as Flannel for kubelet scrapes.
+  # --node-ip: reuse PRIVATE_IP from the route step above (runcmd shares one shell).
   # --flannel-iface: route pod overlay traffic over the private network for
   #   hcloud-to-hcloud efficiency; Pi/saraneth reach the VTEP via Tailscale subnet routes.
   # --kubelet-arg=provider-id: tells hcloud CCM which Hetzner server this is.
