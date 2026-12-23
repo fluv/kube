@@ -26,11 +26,8 @@ https://argocd.gentoo-mine.ts.net/. Reconciliation concurrency is limited to kee
 the Kubernetes API responsive. Botsnack, the descheduler and the cloud controller
 remain paused; Pending workloads are expected until capacity and secrets are ready.
 
-Longhorn is retired from the desired configuration. Grafana's former PostgreSQL
-cluster retains both 10 GiB Hetzner volumes for rollback during the SQLite
-cutover. Local-path data belongs to the node and does not replicate or
-follow workloads to another node. Hetzner block
-storage remains available as an explicit option once cloud credentials are ready.
+Longhorn is retired from the desired configuration. Local-path data belongs
+to the node and does not replicate or follow workloads to another node.
 See [the recovery configuration and handoff](docs/hetzner-recovery.md) for the
 ordered retirement of the paused live Longhorn installation and node settings.
 See also [Tailscale API authentication and autoscaler bootstrap](docs/tailscale-auth-and-autoscaler.md)
@@ -130,14 +127,10 @@ annotations. If the node is lost, the local claim needs replacement.
 The 1 GiB request does not enforce a disk quota. The local directory
 shares the node filesystem monitored by `NodeRuntimeFilesystemNearlyFull`.
 
-Before retiring `kube/pgclusters/grafana.yaml`, check the first rollout
-with the new, empty claim. Verify `grafana/storage-grafana-0` is bound to `local-path`,
-both the bootstrap and dashboard repositories report successful sync in
-Grafana, and dashboard counts match the repository. Open dashboards with
-Prometheus and Loki panels and confirm they return data. Check again after
-a pod restart. Until then, restore `apps/grafana.yaml` from before PR #884
-through Git to reconnect to the retained PostgreSQL database if needed.
-The StatefulSet retains its claim on deletion.
+After a rebuild, verify that `grafana/storage-grafana-0` binds to
+`local-path`, both repositories sync successfully and the dashboard
+count matches Git. Check Prometheus and Loki panels after a pod restart.
+The StatefulSet retains its SQLite claim on deletion.
 
 The cluster Prometheus retains 8 days of metrics on a 30 GiB Hetzner Cloud
 volume (`hcloud-volumes`). A 22 GB `retentionSize` cap sits above the ~16 GB

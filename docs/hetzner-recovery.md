@@ -136,3 +136,22 @@ handoff state, not an instruction to keep Longhorn installed.
 Do not resume Longhorn's driver deployer or provisioners during this handoff.
 The branch prepares retirement; it has not deleted any live PVC or uninstalled
 Longhorn. The monitor must track this transition explicitly.
+
+## Grafana database retirement (23 December 2026)
+
+After #885, Grafana started on an empty SQLite database. After #887 the
+replacement pod reused `grafana/storage-grafana-0`. All 25 dashboard IDs
+matched the pre-cutover set, both Git Sync repositories reported success,
+and Grafana returned Prometheus series and Loki logs. All five data sources
+were registered.
+
+Before pruning, CloudNativePG 1.30.2 managed `grafana/grafana-postgres`.
+Its two PVCs had controller owner references to that Cluster. Both 10 GiB
+Hetzner PVs had the Delete reclaim policy. Keep the operator in place while
+the Cluster is removed. Recreating the manifest cannot recover deleted data.
+
+After the prune, check that `grafana-postgres-1` and `grafana-postgres-2`,
+their PVs and VolumeAttachments are gone and confirm both disks were released
+in Hetzner. If anything remains, inspect owner references, events and CSI
+controller errors before intervening. Check Grafana still uses the bound
+1 GiB local SQLite claim. Operator retirement is a separate decision.
