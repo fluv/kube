@@ -91,9 +91,22 @@ spec:
                 - name: syslog
                   protocol: UDP
                   port: 1514
+          - apiVersion: monitoring.coreos.com/v1
+            kind: PodMonitor
+            metadata:
+              name: alloy-unifi
+            spec:
+              jobLabel: app.kubernetes.io/instance
+              selector:
+                matchLabels:
+                  app.kubernetes.io/name: alloy
+                  app.kubernetes.io/instance: alloy-unifi
+              podMetricsEndpoints:
+                - port: http-metrics
         networkPolicy:
           enabled: true
           policyTypes: [Ingress]
+          # Leave DNS and Loki egress unrestricted by this ingress policy.
           egress: []
           ingress:
             - from:
@@ -109,6 +122,17 @@ spec:
               ports:
                 - protocol: UDP
                   port: 1514
+            - from:
+                - namespaceSelector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: monitoring
+                  podSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: prometheus
+                      app.kubernetes.io/instance: prometheus-kube-prometheus
+              ports:
+                - protocol: TCP
+                  port: 12345
   syncPolicy:
     automated:
       prune: true

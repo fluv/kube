@@ -105,7 +105,7 @@ spec:
             component: alloy
           annotations:
             summary: "Alloy scrape target {{ $labels.instance }} is down"
-            description: "The Alloy DaemonSet pod on {{ $labels.instance }} cannot be scraped. Logs from that node are not being shipped."
+            description: "Prometheus cannot scrape Alloy at {{ $labels.instance }}. Check pod readiness, network policy and delivery to Loki."
         - alert: AlloyDroppingLogs
           expr: |
             sum(rate(loki_write_dropped_bytes_total[15m])) by (pod) > 0

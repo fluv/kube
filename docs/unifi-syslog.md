@@ -7,6 +7,11 @@ requires experimental mode in Alloy v1.23.0, so the application pins the chart
 revision and leaves the cluster log DaemonSet unchanged. Update the pin when
 upgrading Alloy and retest with a bare CEF datagram.
 
+Changes to the receiver configuration update the Deployment pod template
+checksum, triggering a rollout. The PodMonitor lets the existing AlloyDown
+and AlloyDroppingLogs rules monitor the receiver. KubeDeploymentReplicasMismatch
+covers unavailable replicas even when the scrape target disappears.
+
 ## Before merging
 
 In the tailnet policy, allow the operator to assign the proxy tag. Merge
