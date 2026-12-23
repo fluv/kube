@@ -51,6 +51,8 @@ runcmd:
   # Wait for Tailscale to assign an IP before attempting to reach the k3s API
   - until tailscale ip -4 2>/dev/null; do sleep 2; done
 
+  # cloud-init runs runcmd as one shell script. Keep PRIVATE_IP in scope for
+  # both the Tailscale route advertisement and the k3s agent install below.
   # Wait for the Hetzner private network interface (enp7s0) to receive an IP.
   # The interface is present at boot (network attached at VM creation time)
   # but DHCP assignment takes a few seconds. enp7s0 is the consistent name for
