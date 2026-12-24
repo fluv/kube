@@ -65,17 +65,19 @@ spec:
     - name: loki-ingest
       rules:
         - alert: LokiDown
-          expr: up{job=~".*loki.*", namespace="loki"} == 0
+          expr: |
+            up{job=~".*loki.*", namespace="loki"} == 0
+              or absent(up{job=~".*loki.*", namespace="loki"})
           for: 10m
           labels:
             severity: critical
             component: loki
           annotations:
-            summary: "Loki scrape target {{ $labels.instance }} is down"
+            summary: "Loki scrape target is down or missing"
             description: "Prometheus has been unable to scrape Loki for 10 minutes. Check the pod and its PVC."
         - alert: LokiIngestStalled
           expr: |
-            (sum(rate(loki_distributor_bytes_received_total[10m])) == 0)
+            ((sum(rate(loki_distributor_bytes_received_total[10m])) or vector(0)) == 0)
             and (sum(up{job=~".*loki.*", namespace="loki"}) > 0)
           for: 30m
           labels:
@@ -98,14 +100,16 @@ spec:
     - name: alloy-delivery
       rules:
         - alert: AlloyDown
-          expr: up{job=~".*alloy.*", namespace="alloy"} == 0
+          expr: |
+            up{job=~".*alloy.*", namespace="alloy"} == 0
+              or absent(up{job="alloy-unifi", namespace="alloy"})
           for: 10m
           labels:
             severity: warning
             component: alloy
           annotations:
-            summary: "Alloy scrape target {{ $labels.instance }} is down"
-            description: "Prometheus cannot scrape Alloy at {{ $labels.instance }}. Check pod readiness, network policy and delivery to Loki."
+            summary: "Alloy scrape target for {{ $labels.job }} is down or missing"
+            description: "Prometheus cannot scrape {{ $labels.job }}. Check pod readiness, network policy and delivery to Loki."
         - alert: AlloyDroppingLogs
           expr: |
             sum(rate(loki_write_dropped_bytes_total[15m])) by (pod) > 0
@@ -118,7 +122,7 @@ spec:
             description: "Alloy has been unable to deliver logs to Loki for 15 minutes (queue full or Loki rejecting). Check Loki health and alloy_write errors."
         - alert: AlloyPartialNodeCoverage
           expr: |
-            (count(up{job=~".*alloy.*", job!="alloy-unifi", namespace="alloy"} == 1) or vector(0))
+            (count(up{job="alloy", namespace="alloy"} == 1) or vector(0))
               < count(kube_node_info)
           for: 20m
           labels:
@@ -139,7 +143,7 @@ spec:
             component: alloy
           annotations:
             summary: "Alloy pod {{ $labels.pod }} restarted"
-            description: "An Alloy pod restarted in the last 30 minutes. Log positions are not persisted across restarts, so the pod will replay log files from startup, flooding Loki with HTTP 400 'entry too old' errors. If /var/lib/alloy is mounted as a hostPath, verify the mount is present and the pod resumed cleanly."
+            description: "An Alloy pod restarted in the last 30 minutes. For pod log collectors, verify the /var/lib/alloy hostPath and check for replay errors. For the UniFi receiver, check incoming syslog traffic and delivery to Loki."
 
     - name: pod-health
       rules:
