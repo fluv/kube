@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: descheduler
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: descheduler
+      rules:
+        - alert: DeschedulerNotScheduling
+          expr: |
+            absent(kube_cronjob_spec_suspend{namespace="descheduler",cronjob="descheduler"})
+            or
+            kube_cronjob_spec_suspend{namespace="descheduler",cronjob="descheduler"} == 1
+            or
+            (
+              kube_cronjob_status_active{namespace="descheduler",cronjob="descheduler"} == 0
+              unless on(namespace, cronjob)
+              (time() - kube_cronjob_status_last_schedule_time{namespace="descheduler",cronjob="descheduler"} < 600)
+            )
+          for: 10m
+          labels:
+            severity: warning
+            component: descheduler
+          annotations:
+            summary: "The descheduler CronJob is missing, suspended or missing scheduled runs"
+            description: "Check whether recovery is in progress, then inspect the live suspend field and CronJob events. A healthy Argo application can still have a suspended CronJob."

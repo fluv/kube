@@ -11,9 +11,16 @@ spec:
   source:
     repoURL: https://kubernetes-sigs.github.io/descheduler
     chart: descheduler
-    targetRevision: 0.*
+    targetRevision: 0.37.0
     helm:
       valuesObject:
+        # Chart 0.37.0 omits a boolean false. A nonempty string renders
+        # spec.suspend as YAML false and clears the manual recovery patch.
+        suspend: "false"
+        # Only consider the latest tick after a long pause.
+        startingDeadlineSeconds: 240
+        # Consolidation can wait for capacity instead of preempting Argo.
+        priorityClassName: cluster-low
         schedule: "*/5 * * * *"
         deschedulerPolicy:
           profiles:

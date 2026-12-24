@@ -18,8 +18,11 @@ security boundary, as specified by the existing authentication configuration.
 - The Argo components already use `cluster-critical` in Git. Redis now has the
   recovery requests (10m CPU / 32Mi memory) and limits (200m / 128Mi).
 - Tailscale's operator now uses `cluster-critical` rather than `cluster-low`.
-- The descheduler CronJob is suspended. Its high-priority 500m CPU reservation
-  repeatedly preempted Argo's recovering controller on a single-node cluster.
+- During single-node recovery the descheduler was suspended because its
+  high-priority 500m CPU reservation preempted Argo. The resumed CronJob
+  uses cluster-low priority and a 240-second start deadline. To pause it
+  in Git set suspend to true. To resume with chart 0.37.0 use the string
+  "false" so Helm emits an explicit false in the CronJob.
 - The hcloud cloud-controller-manager has zero replicas until its `hcloud`
   secret is available. Creating credentials does not automatically resume it.
 - Botsnack has zero replicas until its image is rebuilt. Two 2.85 GB compressed

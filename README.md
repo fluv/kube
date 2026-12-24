@@ -23,8 +23,8 @@ restore the knocker replica. Telegram Trading has its own replica setting.
 The active control plane is a 2 CPU / 4 GiB Hetzner server,
 `hetz-m-4gb-hel1`. Argo CD is exposed through Tailscale at
 https://argocd.gentoo-mine.ts.net/. Reconciliation concurrency is limited to keep
-the Kubernetes API responsive. Botsnack, the descheduler and the cloud controller
-remain paused; Pending workloads are expected until capacity and secrets are ready.
+the Kubernetes API responsive. The descheduler runs every five minutes at low priority.
+Botsnack and the cloud controller remain paused; Pending workloads are expected until capacity and secrets are ready.
 
 Longhorn is retired from the desired configuration. Local-path data belongs
 to the node and does not replicate or follow workloads to another node.
