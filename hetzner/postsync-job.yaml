@@ -40,7 +40,7 @@ spec:
           # name suffix). Editing either file changes the hash, which makes the
           # ConfigMap a new tracked resource — that diff is what triggers the
           # ArgoCD sync that fires this PostSync hook. See hetzner/kustomization.yaml.
-          image: python:3.14-slim@sha256:c3e521df8b2b498a7a682e7e18676771cb80c6b75b8699af886b2d554ce40151
+          image: python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
           command:
             - sh
             - -ec
