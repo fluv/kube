@@ -11,6 +11,8 @@ spec:
       rules:
         - alert: DeschedulerNotScheduling
           expr: |
+            absent(kube_cronjob_spec_suspend{namespace="descheduler",cronjob="descheduler"})
+            or
             kube_cronjob_spec_suspend{namespace="descheduler",cronjob="descheduler"} == 1
             or
             (
@@ -23,5 +25,5 @@ spec:
             severity: warning
             component: descheduler
           annotations:
-            summary: "The descheduler CronJob is suspended or missing scheduled runs"
+            summary: "The descheduler CronJob is missing, suspended or missing scheduled runs"
             description: "Check whether recovery is in progress, then inspect the live suspend field and CronJob events. A healthy Argo application can still have a suspended CronJob."
