@@ -39,8 +39,11 @@ spec:
             requests:
               cpu: 50m
               memory: 128Mi
+              ephemeral-storage: 128Mi
             limits:
               memory: 512Mi
+              ephemeral-storage: 3Gi
+              cpu: 500m
           readinessProbe:
             httpGet:
               path: /ready
@@ -58,5 +61,7 @@ spec:
           configMap:
             name: tempo-config
         - name: storage
-          persistentVolumeClaim:
-            claimName: tempo-storage-local
+          # Sampled traces are disposable. Keep the old claim in pvc.yaml
+          # unmounted so Argo does not prune the existing data.
+          emptyDir:
+            sizeLimit: 2Gi

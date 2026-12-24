@@ -42,6 +42,10 @@ spec:
         dex:
           enabled: false
         controller:
+          extraArgs:
+            - --otlp-address=tempo.monitoring.svc.cluster.local:4317
+            - --otlp-insecure=true
+            - --otlp-sample-ratio=0.05
           # Explicit resources so the argocd LimitRange's 768Mi container
           # default doesn't apply — the controller OOMs below ~1Gi at this
           # cluster's app count (first seen 2026-07-03, first pod restart
@@ -76,6 +80,10 @@ spec:
               - hosts:
                   - argocd
         repoServer:
+          extraArgs:
+            - --otlp-address=tempo.monitoring.svc.cluster.local:4317
+            - --otlp-insecure=true
+            - --otlp-sample-ratio=0.05
           metrics:
             enabled: true
             serviceMonitor:

@@ -158,3 +158,33 @@ their PVs and VolumeAttachments are gone and confirm both disks were released
 in Hetzner. If anything remains, inspect owner references, events and CSI
 controller errors before intervening. Check Grafana still uses the bound
 1 GiB local SQLite claim. Operator retirement is a separate decision.
+
+## Argo CD tracing
+
+The controller and repo server send a 5% sample directly to Tempo over
+plaintext OTLP/gRPC within the cluster. Traces include application names,
+revisions and sanitized repository URLs. Keep Tempo private. The Pi's Alloy
+OTLP receiver can stay paused. The sample does not change concurrency limits.
+
+The parent reconciles the Application definitions. Tempo rolls automatically,
+but the argocd Application requires a targeted manual sync. Check the diff
+first and sync the repo server Deployment and application controller
+StatefulSet once Tempo is ready. Both components restart. An active cluster with no batches for two hours after the rule starts evaluating can trigger TempoTraceIngestStopped.
+Check for a positive
+`sum(increase(tempo_distributor_traces_per_batch_count[15m]))` and use
+Grafana Explore with Tempo to find slow reconciliations:
+
+```traceql
+{ resource.service.name = "argocd-controller" && name = "controller.CompareAppState" && duration > 2s }
+```
+
+Inspect child spans for checkout, manifest generation and diff time. A
+sample can miss individual slow reconciliations. The alert checks overall
+trace ingestion and cannot distinguish senders.
+
+Tempo uses a disk-backed 2 GiB emptyDir. Pod replacement discards its WAL
+and trace blocks. The old tempo-storage-local PVC remains unmounted and
+node-local. It is not a backup and cannot survive losing its worker.
+For rollback remove the OTLP arguments and ingestion alert together,
+then sync the same two Argo workloads. Remount the old claim only after
+checking its original node and contents.
