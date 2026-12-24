@@ -57,6 +57,10 @@ spec:
             enable_api: false
           analytics:
             reporting_enabled: false
+        # logging-alerts uses PrometheusRule. No Loki rule files are deployed.
+        sidecar:
+          rules:
+            enabled: false
         singleBinary:
           replicas: 1
           priorityClassName: cluster-low
