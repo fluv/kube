@@ -41,3 +41,17 @@ and diff times in the child spans.
 Sampling can miss a slow sync. Pod replacement discards local traces.
 Keep Tempo private and credentials and request bodies out of spans.
 Any pod can submit traces over plaintext OTLP without authentication.
+
+## Resuming workloads
+
+Resume Alloy OTLP and the Awair, Haverland, LG TV and Meaco exporters
+with one replica each only after `pi.home.arpa` is ready. Check host
+directories and device credentials first. Grocy and Telegram Trading
+are paused independently. Leave both at zero unless explicitly resuming them.
+
+## Storage cleanup
+
+For released Longhorn PVs, check claims, attachments and backing storage
+before cleanup. Keep finalizers intact. If Longhorn is still installed,
+follow the [upstream uninstall sequence](https://longhorn.io/docs/1.11.1/deploy/uninstall/#uninstalling-longhorn-using-argo-cd).
+Argo CD pruning skips the Helm PreDelete hook.

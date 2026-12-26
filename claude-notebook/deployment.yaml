@@ -16,7 +16,7 @@ spec:
       labels:
         app: notebook
     spec:
-      # New data directories may be root-owned.
+      # The image runs as UID 65532. New data directories may be root-owned.
       securityContext:
         fsGroup: 65532
       containers:
