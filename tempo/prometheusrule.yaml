@@ -10,22 +10,35 @@ spec:
     - name: tempo
       rules:
         - alert: TempoDown
-          expr: absent(up{job="tempo"}) or up{job="tempo"} == 0
+          expr: absent(up{namespace="monitoring",service="tempo"}) or up{namespace="monitoring",service="tempo"} == 0
           for: 10m
           labels:
             severity: warning
             component: tempo
           annotations:
             summary: "Tempo trace store unreachable"
-            description: "Prometheus cannot scrape Tempo in the monitoring namespace. Traces are being dropped by the Alloy OTLP exporter."
-        - alert: TempoVolumeNearlyFull
+            description: "Prometheus cannot scrape Tempo in the monitoring namespace. Check the pod and the filesystem backing its emptyDir."
+        - alert: TempoTraceIngestStopped
           expr: |
-            (kubelet_volume_stats_used_bytes{namespace="monitoring",persistentvolumeclaim="tempo-storage-local"}
-              / kubelet_volume_stats_capacity_bytes{namespace="monitoring",persistentvolumeclaim="tempo-storage-local"}) > 0.85
-          for: 15m
+            (sum(increase(tempo_distributor_traces_per_batch_count{namespace="monitoring"}[1h])) or vector(0)) == 0
+            and (sum(up{namespace="monitoring",service="tempo"}) > 0)
+            and (sum(increase(argocd_app_reconcile_count[1h])) > 300)
+          for: 2h
           labels:
             severity: warning
             component: tempo
           annotations:
-            summary: "Tempo PVC {{ $labels.persistentvolumeclaim }} is {{ $value | humanizePercentage }} full"
-            description: "Tempo trace PVC is over 85% full. With block_retention: 240h, a trace volume spike could fill the PVC and crash Tempo. Increase the PVC or tighten retention."
+            summary: "Tempo received no trace batches while Argo CD was active"
+            description: "Verify that the argocd Application has synced the controller and repo server OTLP flags. Check exporter errors and Tempo port 4317."
+        - alert: TempoRepeatedRestarts
+          expr: |
+            changes((max(kube_pod_created{namespace="monitoring",pod=~"tempo-.*"}))[1h:1m]) >= 2
+            or
+            sum(increase(kube_pod_container_status_restarts_total{namespace="monitoring",container="tempo"}[1h])) >= 2
+          for: 2m
+          labels:
+            severity: warning
+            component: tempo
+          annotations:
+            summary: "Tempo has restarted or been replaced repeatedly"
+            description: "Check eviction events, ephemeral storage and memory pressure. Pod replacement discards local trace blocks and the WAL."
