@@ -166,18 +166,17 @@ plaintext OTLP/gRPC within the cluster. Traces include application names,
 revisions and sanitized repository URLs. Keep Tempo private. The Pi's Alloy
 OTLP receiver can stay paused. The sample does not change concurrency limits.
 
-To add an in-cluster producer, label its pod template
-`observability.fluv.io/send-traces: "true"` and set its service name and
+To add an in-cluster producer, configure its service name and
 OTLP trace exporter. For an SDK using OTLP/HTTP, use
 `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://tempo.monitoring.svc.cluster.local:4318/v1/traces`.
 For gRPC use `tempo.monitoring.svc.cluster.local:4317` with plaintext
 transport. Send traces only. Tempo does not accept metrics or logs.
 Adding a producer requires no Tempo change.
 
-The NetworkPolicy permits these ports from labelled pods across namespaces.
-Grafana and the cluster Prometheus use port 3200. Verify NetworkPolicy
-enforcement before relying on isolation. Anyone who can set pod labels can
-opt in. Traffic is unencrypted and the label does not authenticate clients.
+Pods in any namespace can submit traces without authentication. The
+NetworkPolicy restricts port 3200 to Grafana and cluster Prometheus pods.
+Verify policy enforcement before relying on isolation. Cross-node traffic
+over Flannel VXLAN on the Hetzner private network has no built-in encryption.
 Use this only for trusted in-cluster senders. Exclude sensitive data, request
 bodies and credentials from spans. Do not expose the receiver externally.
 

@@ -29,8 +29,6 @@ spec:
         controller:
           type: deployment
           replicas: 0
-          podLabels:
-            observability.fluv.io/send-traces: "true"
           updateStrategy:
             type: Recreate
           priorityClassName: cluster-low

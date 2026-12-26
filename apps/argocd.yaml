@@ -42,8 +42,6 @@ spec:
         dex:
           enabled: false
         controller:
-          podLabels:
-            observability.fluv.io/send-traces: "true"
           extraArgs:
             - --otlp-address=tempo.monitoring.svc.cluster.local:4317
             - --otlp-insecure=true
@@ -82,8 +80,6 @@ spec:
               - hosts:
                   - argocd
         repoServer:
-          podLabels:
-            observability.fluv.io/send-traces: "true"
           extraArgs:
             - --otlp-address=tempo.monitoring.svc.cluster.local:4317
             - --otlp-insecure=true

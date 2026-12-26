@@ -10,12 +10,9 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    # A sender opts in on its pod template, without a receiver change.
+    # Accept OTLP from pods in every namespace.
     - from:
         - namespaceSelector: {}
-          podSelector:
-            matchLabels:
-              observability.fluv.io/send-traces: "true"
       ports:
         - port: 4317
           protocol: TCP
