@@ -5,8 +5,8 @@ Check scheduling assumptions against the manifests.
   any removal or relaxation of NetworkPolicy, RBAC, securityContext or
   ingress authentication.
 * Block floating image tags on user-facing workloads. Check resource sizing,
-  target namespaces and Helm overrides. Use `spec.source.helm.values`
-  to preserve null overrides.
+  target namespaces and Helm overrides. Check for raw `spec.source.helm.values`
+  where `valuesObject` would lose a required null override.
 * Flag new PVCs of 5 Gi or more unless justified. Start with 1–2 Gi where
   supported and expand as needed.
 * Operational risk. Flag every Argo CD sync policy change, including

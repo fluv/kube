@@ -2,7 +2,8 @@
 
 Change desired state through Argo CD via PR. Keep secrets out of Git.
 Keep writes namespace-scoped. Never bypass RBAC denials.
-Use `spec.source.helm.values` for Helm overrides.
+Follow the existing Helm format. Use `spec.source.helm.values` when
+an override must preserve a literal `null` to remove a chart default.
 Run `pre-commit run --all-files`.
 
 Keep docs and comments accurate. If a change makes a sentence false,
