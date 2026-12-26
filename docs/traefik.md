@@ -1,20 +1,27 @@
-# Publish a service
+# Public HTTPS
 
-Copy [zkzhome’s IngressRoute](../zkzhome/ingress.yaml) into the service’s
-Argo CD application. Set the namespace, host and backend Service and port.
-Point the hostname at the public load balancer. For authenticated paths,
-see [the printer routes](../claude-printer-mcp/ingress.yaml).
+Copy the [zkzhome route](../zkzhome/ingress.yaml) into the service’s app
+and point DNS at the public load balancer. Omit `tls` for automatic issuance.
+Keep port 80 open for HTTP-01. Test the hostname directly because a missing
+certificate request produces neither an issuance error nor an expiry alert.
 
-The [k3s Traefik configuration](../kube/traefik/helmchartconfig.yaml)
-makes HTTPS the [default entrypoint](https://doc.traefik.io/traefik/reference/install-configuration/entrypoints/#asdefault).
-Omit `tls` to inherit automatic issuance. Port 80 answers Let's Encrypt
-HTTP-01 challenges and redirects other requests to HTTPS.
+After node loss, restore the local Traefik volume or provision a fresh
+claim for reissuance.
 
-Traefik runs on a stable control-plane node. Its local-path volume stays
-on that node when workers come and go. Restarts briefly interrupt HTTPS.
-Losing that node requires restoring the volume or provisioning a fresh
-claim and letting Traefik obtain new certificates.
+## MCP credentials
 
-Alloy flags ACME issuance errors in Traefik logs. Prometheus checks expiry
-for loaded certificates. Neither detects a hostname that never triggers
-a certificate request.
+Use the Secret named in the service’s `mcp-auth.yaml`. Store one bcrypt
+htpasswd entry under `auth` in the same namespace. For rotation, retain the
+username and supply the entry through a protected mount. For Asda, run this in Bash.
+
+```bash
+set -eo pipefail
+test -s /run/secrets/asda-mcp-auth
+kubectl -n claude-asda-mcp create secret generic asda-mcp-auth \
+  --from-file=auth=/run/secrets/asda-mcp-auth --dry-run=client -o yaml |
+  kubectl apply --server-side -f -
+```
+
+Update saved connector credentials. Verify HTTP 401 on anonymous `/mcp`
+requests and test an authenticated call. During lockout, keep the middleware
+attached and restore the Secret from the credential store.

@@ -4,10 +4,9 @@ metadata:
   name: vestibule
   namespace: claude-vestibule
   annotations:
-    # Vestibule must be Ready before vestibule-mcp starts, because the MCP
-    # fetches /_manifest at startup. Vestibule is wave 0; the MCP is wave 1.
     argocd.argoproj.io/sync-wave: "0"
 spec:
+  # Intentionally paused.
   replicas: 0
   selector:
     matchLabels:

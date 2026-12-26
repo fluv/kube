@@ -4,9 +4,6 @@ metadata:
   name: webhook-receiver
   namespace: claude
 spec:
-  # Single replica is fine — receiver is stateless v1 (logs only).
-  # When the event-log file is added, this becomes load-bearing
-  # (single writer; multiple replicas would interleave writes).
   replicas: 1
   selector:
     matchLabels:

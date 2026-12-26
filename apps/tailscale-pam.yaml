@@ -1,5 +1,4 @@
-# The administrator creates this dedicated namespace with the bootstrap Secret.
-# Apply defaults before the chart creates its first pod.
+# Create the namespace and bootstrap Secret before syncing.
 apiVersion: v1
 kind: LimitRange
 metadata:

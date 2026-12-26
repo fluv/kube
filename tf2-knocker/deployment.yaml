@@ -11,10 +11,7 @@ spec:
   template:
     metadata:
       labels:
-        # app: tf2 puts this pod behind the same Services as the real
-        # server; readiness (below) decides which of the two actually
-        # receives traffic. The knocker pod has its own controller
-        # ownerRef, so the tf2 Deployment never adopts or counts it.
+        # Share the game Service selector so clients can connect at zero server replicas.
         app: tf2
         app.kubernetes.io/name: tf2-knocker
     spec:
@@ -25,9 +22,6 @@ spec:
         fsGroup: 1000
       containers:
         - name: knocker
-          # Built from knocker/ in fluv/tf2-server; the image entrypoint
-          # runs knocker.py. Digest-pinned like every other image here;
-          # Renovate manages the digest.
           image: ghcr.io/fluv/tf2-knocker:latest@sha256:a5c2b9ccef8b10d43468264658b7b8ff88f188b661596dcf96487e5942800c72
           imagePullPolicy: IfNotPresent
           securityContext:
@@ -46,19 +40,14 @@ spec:
           ports:
             - containerPort: 27015
               protocol: UDP
-          # Ready only while the tf2 deployment has 0 ready replicas --
-          # the script manages /tmp/ready. This is what flips Service
-          # endpoints between knocker and real server.
+          # Withdraw the knocker endpoint once the game server is ready.
           readinessProbe:
             exec:
               command: ["test", "-f", "/tmp/ready"]
             initialDelaySeconds: 5
             periodSeconds: 5
             failureThreshold: 1
-          # Self-A2S over localhost exercises the same udp_loop players
-          # hit: a wedged socket loop fails this even while the process
-          # is alive. The knocker answers A2S regardless of whether the
-          # real server is awake, so this probe is valid in both states.
+          # Test the UDP loop with a local A2S query.
           livenessProbe:
             exec:
               command:

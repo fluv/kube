@@ -4,7 +4,7 @@ metadata:
   name: claude-grocy
   namespace: claude-grocy
 spec:
-  # Scaled to zero: Claude usage paused (#748). Restore with `git revert`.
+  # Intentionally paused.
   replicas: 0
   selector:
     matchLabels:

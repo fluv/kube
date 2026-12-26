@@ -22,7 +22,6 @@ spec:
             admin.enabled: false
             accounts.claude: apiKey
           params:
-            # Bound reconciliation work on the 2 CPU / 4 GiB recovery node.
             reposerver.parallelism.limit: "1"
             reposerver.git.lsremote.parallelism.limit: "1"
             controller.status.processors: "2"
@@ -46,17 +45,13 @@ spec:
             - --otlp-address=tempo.monitoring.svc.cluster.local:4317
             - --otlp-insecure=true
             - --otlp-sample-ratio=0.05
-          # Explicit resources so the argocd LimitRange's 768Mi container
-          # default doesn't apply — the controller OOMs below ~1Gi at this
-          # cluster's app count (first seen 2026-07-03, first pod restart
-          # since the LimitRange was added in April).
+          # The controller needs more memory than the namespace default.
           resources:
             requests:
               cpu: 250m
               memory: 512Mi
             limits:
-              # CPU limit must also be explicit: the LimitRange would
-              # otherwise inject its 500m default and throttle reconciliation.
+              # The default CPU limit throttles reconciliation.
               cpu: "2"
               memory: 1536Mi
           metrics:

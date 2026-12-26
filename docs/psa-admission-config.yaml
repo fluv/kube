@@ -1,22 +1,7 @@
-# Pod Security Admission — cluster-wide default configuration
-#
-# This file is NOT ArgoCD-managed. Deploy manually to both server nodes:
-#
-#   scp docs/psa-admission-config.yaml pi:/etc/rancher/k3s/admission/psa.yaml
-#   scp docs/psa-admission-config.yaml saraneth:/etc/rancher/k3s/admission/psa.yaml
-#
-# Then add to /etc/rancher/k3s/config.yaml on both nodes:
-#
-#   kube-apiserver-arg:
-#     - "admission-control-config-file=/etc/rancher/k3s/admission/psa.yaml"
-#
-# And restart k3s:
-#   sudo systemctl restart k3s         # control-plane node
-#   sudo systemctl restart k3s-agent   # worker nodes
-#
-# Namespace exemptions are NOT listed here — they are managed via
-# pod-security.kubernetes.io/enforce: privileged labels on individual
-# namespace objects in kube/pod-security/. ArgoCD keeps those in sync.
+# On each k3s server, install as /etc/rancher/k3s/admission/psa.yaml.
+# Add admission-control-config-file=/etc/rancher/k3s/admission/psa.yaml
+# to kube-apiserver-arg in /etc/rancher/k3s/config.yaml and restart k3s.
+# Keep namespace exceptions in kube/pod-security/.
 apiVersion: apiserver.config.k8s.io/v1
 kind: AdmissionConfiguration
 plugins:

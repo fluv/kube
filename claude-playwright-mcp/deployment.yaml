@@ -4,12 +4,7 @@ metadata:
   name: playwright-mcp
   namespace: claude-playwright-mcp
 spec:
-  # Single replica: browser contexts are in-memory per-process.
-  # Multiple replicas would produce session routing failures.
-  #
-  # Scaled to zero: Claude usage paused (#748). Restore with `git revert`.
-  # This Deployment's nodeSelector pins a Hetzner worker; at zero replicas
-  # the autoscaler is free to reap that node. See README.
+  # Intentionally paused.
   replicas: 0
   selector:
     matchLabels:
@@ -19,8 +14,6 @@ spec:
       labels:
         app: playwright-mcp
     spec:
-      # Keep off saraneth (4GB edge node running ingress + PostgreSQL).
-      # Chromium bursts hard; Hetzner workers absorb that better.
       nodeSelector:
         instance.hetzner.cloud/provided-by: cloud
       containers:
@@ -36,8 +29,6 @@ spec:
           ports:
             - name: http
               containerPort: 8931
-          # No HTTP health endpoint in the image; tcpSocket confirms the
-          # process is up and listening before traffic is admitted.
           readinessProbe:
             tcpSocket:
               port: http
@@ -65,8 +56,7 @@ spec:
               cpu: "2"
               memory: 2Gi
       volumes:
-        # Chromium writes to /dev/shm; default 64Mi tmpfs causes crashes
-        # on pages with complex rendering. 512Mi is comfortable headroom.
+        # Chromium can crash with the default /dev/shm size.
         - name: dshm
           emptyDir:
             medium: Memory

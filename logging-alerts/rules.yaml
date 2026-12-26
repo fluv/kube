@@ -244,14 +244,7 @@ spec:
     - name: claude-mcp
       rules:
         - alert: ClaudePrometheusMCPLifestyleDown
-          # The Helm release name is prometheus-mcp-lifestyle; the chart appends
-          # its own name, so the Deployment is prometheus-mcp-lifestyle-prometheus-mcp-server.
-          # The bare release name matches no kube-state-metrics series.
-          #
-          # The spec_replicas guard makes this alert mean "should have replicas but
-          # has none" rather than "has none". A Deployment deliberately scaled to
-          # zero is not an outage, and kube-state-metrics keeps publishing
-          # replicas_ready=0 for it indefinitely.
+          # Match the rendered Deployment name, including the chart suffix. Ignore intentional pauses.
           expr: |
             kube_deployment_status_replicas_ready{deployment="prometheus-mcp-lifestyle-prometheus-mcp-server", namespace="claude"} == 0
             and
@@ -265,9 +258,6 @@ spec:
             description: "The lifestyle Prometheus MCP server has had 0 ready replicas for 10 minutes despite being scheduled to run. Claude cannot query lifestyle metrics (Awair, LG TV). Check the Deployment in the claude namespace."
 
         - alert: ClaudePrometheusMCPDown
-          # Counterpart to ClaudePrometheusMCPLifestyleDown, for the cluster
-          # Prometheus MCP. Same spec_replicas guard: inert while the Deployment
-          # is deliberately at zero, live again the moment it is restored.
           expr: |
             kube_deployment_status_replicas_ready{deployment="prometheus-mcp-prometheus-mcp-server", namespace="claude"} == 0
             and

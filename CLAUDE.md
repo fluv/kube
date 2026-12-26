@@ -1,80 +1,22 @@
-# Claude Code guide for this repo
+# Working on this cluster
 
-This is a GitOps repository for a personal two-node k3s cluster managed by Argo CD.
+Change desired state through Argo CD via PR. Keep secrets out of Git.
+Keep writes namespace-scoped. Never bypass RBAC denials.
+Follow the existing Helm format. Use `spec.source.helm.values` when
+an override must preserve a literal `null` to remove a chart default.
+Run `pre-commit run --all-files`.
 
-## Cluster layout
+Keep docs and comments accurate. If a change makes a sentence false,
+fix or remove that sentence. Add prose only for decisions, constraints
+or manual steps a maintainer cannot infer from the manifests.
+Skip change summaries and inventories.
 
-| Node | Role | Notes |
-|------|------|-------|
-| `saraneth` | VPS (Bitfolk), amd64, 4GB RAM | Edge/ingress node; runs non-k8s services (PostgreSQL, Node.js, Tailscale) alongside k3s |
-| `pi.home.arpa` | Raspberry Pi 5, arm64, 8GB RAM | Primary workload node |
+Edit dashboards in [fluv/grafana](https://github.com/fluv/grafana).
+Dashboard ConfigMaps have no effect here.
 
-Nodes are connected via Tailscale. The k3s datastore is PostgreSQL on `saraneth`.
-Additional ephemeral nodes in Hetzner Cloud are provisioned when required by an autoscaler.
-Tailscale is configured so that any node can hit the 192.168.1.0/24 domestic home network.
+Check firing alerts for cluster health. Include a PrometheusRule with
+incident fixes to catch recurrence. Use `warning` for degradation and
+`critical` for imminent failure or data loss.
 
-## Grafana dashboards
-
-Dashboard JSON lives in `fluv/grafana`, not here. Grafana syncs from that
-repo every 60 seconds — a merge there is live within a minute. Self-merge
-permission for dashboard-only changes is granted in that repo's CLAUDE.md.
-
-The ConfigMap dashboard sidecar (`sidecar.dashboards.enabled`) is disabled.
-Do not create `grafana_dashboard: "1"` ConfigMaps — they will be silently
-ignored. All dashboards go through `fluv/grafana`.
-
-## Making changes
-
-All cluster state goes through Argo CD. If something needs to exist in the cluster, it belongs in this repo. `kubectl apply` is not a workaround; if ArgoCD can't sync a resource, fix the ArgoCD config.
-
-Exception: secrets are not stored in git. Claude has secret write access in its own namespaces only (see `claude/rbac.yaml`).
-
-Push to `main` and Argo CD will sync automatically.
-
-When adding helm values to an Application manifest, place them under
-`spec.source.helm.values`.
-
-Always update the README with a high-level description of the cluster state.
-The target audience is passers-by who are unfamilliar with the cluster itself,
-but it should contain enough information for a systems administrator to recreate
-the configuration on a node from scratch.
-
-## Pre-commit hooks
-
-The repo uses pre-commit hooks (`k8svalidate`, `check-yaml`, whitespace fixes).
-These run automatically on commit. To run manually: `pre-commit run --all-files`.
-
-## Claude's RBAC
-
-Cluster-wide read, namespace-scoped write. Cluster-scoped writes (CRDs, ClusterRoles, PersistentVolumes) will always return Forbidden — not a permissions gap to work around, by design.
-
-## Alerting
-
-"Is the cluster healthy?" is answered by "are any alerts firing?" — not by checking dashboards.
-
-When fixing a cluster problem — a pod crashlooping, a service degraded, a disk filling, a node under load — include a PrometheusRule in the same PR that would have caught it. The fix and the alert belong together; the alert is what makes the fix durable.
-
-PrometheusRules live in `logging-alerts/` or alongside their workload manifest. Use `severity: warning` for degraded-but-not-broken, `severity: critical` for imminent failure or data loss.
-
-## Applying node-level changes
-
-Changes to node taints or kubelet config on `saraneth` must be applied manually
-via `ssh z` — they are not managed by Argo CD.
-
-## Emergency kubectl patches
-
-When ArgoCD is unable to reconcile and a manual `kubectl patch` is needed to unblock
-the cluster, use strategic merge patch (the default). Never use `--type merge` on a
-resource that contains an array field (containers, volumes, volumeMounts, env, etc.).
-
-`--type merge` is JSON Merge Patch (RFC 7396), which **replaces arrays entirely** rather
-than merging by key. A patch that touches the `containers` array with `--type merge`
-strips every field not in the patch — including `image`, `args`, `env`, `ports`, probes,
-`securityContext`, and `volumeMounts`. The pod will fail with
-`spec.containers[0].image: Required value`. This caused the argocd-application-controller
-to be unschedulable for ~18 hours in July 2026 (kube#721).
-
-Safe alternatives:
-- Omit `--type` — default is strategic-merge-patch, which understands merge keys
-- `--type strategic-merge-patch` — explicit
-- `--type json` with RFC 6902 operations (op: add/replace on specific paths)
+For emergency patches to arrays, use strategic merge where supported
+or targeted JSON Patch operations. JSON Merge Patch replaces whole arrays.

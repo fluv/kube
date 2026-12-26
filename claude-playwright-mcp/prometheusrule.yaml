@@ -9,8 +9,6 @@ spec:
   groups:
     - name: playwright-mcp-memory
       rules:
-        # With --shared-browser-context, browser heap accumulates across calls.
-        # Alert at 80% of the 2Gi limit to give time to investigate before OOMKill.
         - alert: PlaywrightMcpMemoryHigh
           expr: |
             container_memory_working_set_bytes{
