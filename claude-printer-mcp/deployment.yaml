@@ -4,7 +4,7 @@ metadata:
   name: printer-mcp
   namespace: claude-printer-mcp
 spec:
-  # Keep one replica so watch_page can find jobs stored in memory by print_latex.
+  # Intentionally paused. Resume with one replica so watch_page can find jobs stored in memory by print_latex.
   replicas: 0
   strategy:
     type: Recreate

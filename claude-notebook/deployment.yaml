@@ -4,6 +4,7 @@ metadata:
   name: notebook
   namespace: claude-notebook
 spec:
+  # Intentionally paused.
   replicas: 0
   strategy:
     type: Recreate

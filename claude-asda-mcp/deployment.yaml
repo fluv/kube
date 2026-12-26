@@ -4,7 +4,7 @@ metadata:
   name: asda-mcp
   namespace: claude-asda-mcp
 spec:
-  # Keep one replica because MCP sessions are in memory.
+  # Intentionally paused. Resume with one replica because MCP sessions are in memory.
   replicas: 0
   selector:
     matchLabels:

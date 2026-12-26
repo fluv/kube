@@ -4,6 +4,7 @@ metadata:
   name: playwright-mcp
   namespace: claude-playwright-mcp
 spec:
+  # Intentionally paused.
   replicas: 0
   selector:
     matchLabels:

@@ -4,6 +4,7 @@ metadata:
   name: claude-grocy
   namespace: claude-grocy
 spec:
+  # Intentionally paused.
   replicas: 0
   selector:
     matchLabels:

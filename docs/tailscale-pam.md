@@ -1,8 +1,9 @@
 # Tailscale PAM enrollment
 
 Review the admin grant and disable built-in SSH before enrollment.
-Keep the namespace dedicated to PAM. A shell in the pod gives access to
-connector credentials, the service account and internal services.
+Keep the namespace dedicated to PAM. The pinned image defaults to UID 0.
+The service account can create Secrets in this namespace and access the
+credential and state Secrets. A pod shell also exposes internal services.
 
 1. In [Connectors](https://console.tailscale.com/admin/connectors), select Kubernetes for `k3s-pam`. Leave services and discovery disabled. Skip the Helm install.
 2. Verify the admin context and create `tailscale-pam` before the parent sync.
