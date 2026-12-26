@@ -31,7 +31,8 @@ spec:
               app.kubernetes.io/instance: grafana
         - podSelector:
             matchLabels:
-              prometheus: prometheus-kube-prometheus
+              app.kubernetes.io/name: prometheus
+              app.kubernetes.io/instance: prometheus-kube-prometheus
       ports:
         - port: 3200
           protocol: TCP
