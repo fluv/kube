@@ -166,10 +166,31 @@ plaintext OTLP/gRPC within the cluster. Traces include application names,
 revisions and sanitized repository URLs. Keep Tempo private. The Pi's Alloy
 OTLP receiver can stay paused. The sample does not change concurrency limits.
 
+To add an in-cluster producer, label its pod template
+`observability.fluv.io/send-traces: "true"` and set its service name and
+OTLP trace exporter. For an SDK using OTLP/HTTP, use
+`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://tempo.monitoring.svc.cluster.local:4318/v1/traces`.
+For gRPC use `tempo.monitoring.svc.cluster.local:4317` with plaintext
+transport. Send traces only. Tempo does not accept metrics or logs.
+Adding a producer requires no Tempo change.
+
+The NetworkPolicy permits these ports from labelled pods across namespaces.
+Grafana and the cluster Prometheus use port 3200. Verify NetworkPolicy
+enforcement before relying on isolation. Anyone who can set pod labels can
+opt in. Traffic is unencrypted and the label does not authenticate clients.
+Use this only for trusted in-cluster senders. Exclude sensitive data, request
+bodies and credentials from spans. Do not expose the receiver externally.
+
 The parent reconciles the Application definitions. Tempo rolls automatically,
 but the argocd Application requires a targeted manual sync. Check the diff
 first and sync the repo server Deployment and application controller
-StatefulSet once Tempo is ready. Both components restart. An active cluster with no batches for two hours after the rule starts evaluating can trigger TempoTraceIngestStopped.
+StatefulSet once Tempo is ready. Both components restart.
+
+TempoTraceIngestStopped checks one hour of batches and waits two more
+hours while Tempo is up and reconciliation exceeds 300 runs per hour.
+Expect an alert about three hours after the last batch, or after two hours
+if the rule starts with an empty window. Repeated pod replacements and
+container restarts are monitored separately.
 Check for a positive
 `sum(increase(tempo_distributor_traces_per_batch_count[15m]))` and use
 Grafana Explore with Tempo to find slow reconciliations:

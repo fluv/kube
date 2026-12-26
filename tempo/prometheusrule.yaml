@@ -10,7 +10,7 @@ spec:
     - name: tempo
       rules:
         - alert: TempoDown
-          expr: absent(up{job="tempo"}) or up{job="tempo"} == 0
+          expr: absent(up{namespace="monitoring",service="tempo"}) or up{namespace="monitoring",service="tempo"} == 0
           for: 10m
           labels:
             severity: warning
@@ -21,7 +21,7 @@ spec:
         - alert: TempoTraceIngestStopped
           expr: |
             (sum(increase(tempo_distributor_traces_per_batch_count{namespace="monitoring"}[1h])) or vector(0)) == 0
-            and (sum(up{namespace="monitoring",job="tempo"}) > 0)
+            and (sum(up{namespace="monitoring",service="tempo"}) > 0)
             and (sum(increase(argocd_app_reconcile_count[1h])) > 300)
           for: 2h
           labels:
@@ -30,3 +30,15 @@ spec:
           annotations:
             summary: "Tempo received no trace batches while Argo CD was active"
             description: "Verify that the argocd Application has synced the controller and repo server OTLP flags. Check exporter errors and Tempo port 4317."
+        - alert: TempoRepeatedRestarts
+          expr: |
+            changes((max(kube_pod_created{namespace="monitoring",pod=~"tempo-.*"}))[1h:1m]) >= 2
+            or
+            sum(increase(kube_pod_container_status_restarts_total{namespace="monitoring",container="tempo"}[1h])) >= 2
+          for: 2m
+          labels:
+            severity: warning
+            component: tempo
+          annotations:
+            summary: "Tempo has restarted or been replaced repeatedly"
+            description: "Check eviction events, ephemeral storage and memory pressure. Pod replacement discards local trace blocks and the WAL."
