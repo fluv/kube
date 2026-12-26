@@ -15,9 +15,7 @@ spec:
       labels:
         app: mariadb
       annotations:
-        # db-init.sql is mounted via subPath, which does not receive ConfigMap
-        # updates on a running pod. Bump when db-init.sql changes so the pod
-        # rolls and re-reads it. Incremented when FLUSH PRIVILEGES was removed.
+        # Bump on db-init.sql changes because subPath mounts do not refresh.
         wiki-gsi.fluv/db-init-revision: "2"
     spec:
       containers:
@@ -36,12 +34,7 @@ spec:
             - name: db-init
               mountPath: /etc/mysql/init.sql
               subPath: db-init.sql
-          # MARIADB_AUTO_UPGRADE=1: the entrypoint runs mariadb-upgrade on a
-          # temporary socket with the TCP port closed; the startupProbe
-          # (30 x 10s = up to 5 min) holds liveness/readiness off so it is
-          # never killed mid-flight. NOTE: the entrypoint's own readiness loop
-          # is ~30s; on the Pi's slow storage 10.11 -> 11.8 exceeded it, which
-          # is why 11.4 (which fit) is the target.
+          # Allow for socket-only upgrades. Check the entrypoint timeout separately from the startup probe.
           startupProbe:
             tcpSocket:
               port: 3306

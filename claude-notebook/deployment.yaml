@@ -4,20 +4,6 @@ metadata:
   name: notebook
   namespace: claude-notebook
 spec:
-  # Single-replica + Recreate is load-bearing.
-  #
-  # Notebook is a single-writer JSONL appender backed by a RWO PVC. Two
-  # pods cannot mount the volume concurrently (RWO), and overlapping
-  # writers during a RollingUpdate cutover would corrupt the JSONL
-  # mid-flight. Recreate ensures the old pod is gone before the new one
-  # starts.
-  #
-  # Do not raise `replicas` or switch the strategy to RollingUpdate
-  # without first redesigning the storage layer.
-  #
-  # Scaled to zero Jul 2026 while Claude usage paused (#749). Restored Aug
-  # 2026: notebook now serves Open WebUI MCP over tailscale. Only this
-  # service of the #749 set; the rest stay paused.
   replicas: 0
   strategy:
     type: Recreate
@@ -29,10 +15,7 @@ spec:
       labels:
         app: notebook
     spec:
-      # The distroless:nonroot base image runs as uid:gid 65532:65532, but
-      # New volume directories may be owned by root. Set fsGroup so kubelet
-      # chowns the mount to gid 65532 on pod start, making /data writable
-      # by the notebook process.
+      # New data directories may be root-owned.
       securityContext:
         fsGroup: 65532
       containers:

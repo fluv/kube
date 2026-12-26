@@ -96,7 +96,6 @@ metadata:
 spec:
   limits:
     - type: Container
-      # Higher defaults for Chromium — matches the explicit deployment limits.
       default:
         cpu: "2"
         memory: 2Gi
@@ -112,8 +111,6 @@ metadata:
 spec:
   limits:
     - type: Container
-      # 512Mi default ceiling matches the printer-mcp deployment's own
-      # limit — sized for texlive compilation spikes.
       default:
         cpu: 500m
         memory: 512Mi

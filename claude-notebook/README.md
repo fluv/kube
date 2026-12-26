@@ -1,43 +1,7 @@
-# claude-notebook
+# Notebook
 
-Namespace hosting a single service:
+Keep one writer and use Recreate. Overlapping pods can corrupt the JSONL.
 
-- **notebook** — MCP server providing namespaced append-only storage
-  (per-namespace JSONL + ULID IDs + tombstone-based deletion + optional
-  jq filtering on read). Source in
-  [fluv/notebook](https://github.com/fluv/notebook).
-
-Tools exposed: `list_namespaces`, `describe_namespace`, `append`, `get`, `delete`, `search`.
-
-## Storage shape
-
-The single-replica Deployment uses `strategy: Recreate` because the
-underlying JSONL is single-writer by design. Data lives on a
-ReadWriteOnce local-path PVC (`notebook-data-local`, 1Gi). Do not raise
-replicas or switch to RollingUpdate without redesigning the storage
-layer — overlapping writers during cutover would corrupt the JSONL.
-
-## Environment variables
-
-| Variable | Default | Effect |
-|---|---|---|
-| `NOTEBOOK_SENSITIVE_DEFAULT` | *(unset)* | When set to `exclude`, entries whose content contains `"exportable": false` are hidden from bare `get` and `search` calls. Pass `include_sensitive: true` per-call to override. Any other value (including unset) includes all entries. |
-
-## Access
-
-Only the Tailscale Ingress exposes `/mcp`. Public access would require
-a separate IngressRoute with the `mcp-auth` middleware.
-
-## Prerequisites before this app will run
-
-- The `ghcr.io/fluv/notebook` package must be public for the cluster to
-  pull it without an `imagePullSecret`. GHCR packages inherit the
-  source repo's visibility on first publish; if `fluv/notebook` is
-  still private when the first image is pushed, set the package to
-  public explicitly (GitHub → Packages → *notebook* → Package settings
-  → Change visibility → Public).
-
-## Endpoints
-
-- Use the HTTPS address reported by `kubectl -n claude-notebook get ingress notebook-ts` with path `/mcp`.
-- The liveness path `/healthz` is internal.
+With `NOTEBOOK_SENSITIVE_DEFAULT=exclude`, bare reads omit entries marked
+`"exportable": false`. Callers can override this with `include_sensitive: true`.
+Keep the endpoint private.

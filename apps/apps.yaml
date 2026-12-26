@@ -12,7 +12,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/fluv/kube.git # this repo!
+    repoURL: https://github.com/fluv/kube.git
     path: apps
     targetRevision: HEAD
     directory:

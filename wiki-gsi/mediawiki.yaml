@@ -13,16 +13,9 @@ spec:
       labels:
         app: mediawiki
       annotations:
-        # Bump in lockstep with the MariaDB reseed sentinel in mariadb.yaml.
-        # A reseed restores the raw dump schema (no actor-migration columns,
-        # etc.), so MediaWiki must re-run update.php -- its update-schema init
-        # container -- against the fresh DB or every content query fails with
-        # "Unknown column 'rev_actor'". Changing this value rolls the
-        # deployment, which re-runs that init container.
+        # Bump with the MariaDB reseed sentinel to rerun update.php against the raw schema.
         wiki-gsi.fluv/db-seed: "v3"
-        # Bump when LocalSettings.php changes. It is mounted via subPath, which
-        # does not receive ConfigMap updates, so the pod must roll to pick up
-        # edits. Incremented for $wgUseInstantCommons.
+        # Bump on LocalSettings.php changes because subPath mounts do not refresh.
         wiki-gsi.fluv/settings-revision: "1"
     spec:
       securityContext:
@@ -31,12 +24,7 @@ spec:
         runAsGroup: 33
         runAsNonRoot: true
       initContainers:
-        # The <DynamicPageList> (Intersection) extension the farm's pages use is
-        # not bundled in the stock image. Clone its REL1_43 branch into a shared
-        # volume. Non-fatal on purpose: if the fetch fails the pod still starts
-        # (LocalSettings only loads the extension when the dir is present), so a
-        # GitHub hiccup can never take the wiki down. A custom image is the
-        # better long-term home for this plus the rest of the farm extensions.
+        # Allow startup without DynamicPageList if the extension download fails.
         - name: fetch-dpl
           image: alpine:3.25
           securityContext:

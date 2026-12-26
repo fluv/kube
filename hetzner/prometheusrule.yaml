@@ -38,12 +38,7 @@ spec:
             summary: "Hetzner cluster autoscaler is unavailable"
             description: "Check bootstrap secrets, init-hook Job, image compatibility and scheduling. Capacity errors in a full datacentre are separate from an unavailable controller."
         - alert: ClusterAutoscalerNodeStuckUnneeded
-          # Normal reap time for an unneeded node is scale-down-unneeded-time
-          # (5m). A node unneeded for 2h means something is blocking eviction —
-          # a PDB, an unevictable pod, an unregistered blocker. Evictions may
-          # be delayed, never blocked (fluv/kube#754); this alert is the
-          # backstop that says the rule is being violated. Requires the
-          # autoscaler ServiceMonitor (apps/hetzner/cluster-autoscaler.yaml).
+          # Check eviction blockers such as disruption budgets on persistently unused nodes.
           expr: cluster_autoscaler_unneeded_nodes_count > 0
           for: 2h
           labels:

@@ -3,7 +3,7 @@ kind: ClusterRoleBinding
 metadata:
   name: tailscale-douglas-cluster-admin
 subjects:
-  # Verified from the local Tailscale profile; never grant all tailnet users admin.
+  # Never grant admin access to the whole tailnet.
   - kind: User
     apiGroup: rbac.authorization.k8s.io
     name: douglas@chippy.ch

@@ -3,8 +3,6 @@ kind: StorageClass
 metadata:
   name: hcloud-volumes
   annotations:
-    # Explicit opt-in for cloud block storage; small local workloads use local-path.
-    # PVCs targeting Hetzner volumes must name this class explicitly.
     storageclass.kubernetes.io/is-default-class: "false"
 provisioner: csi.hetzner.cloud
 volumeBindingMode: WaitForFirstConsumer

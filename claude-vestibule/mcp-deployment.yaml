@@ -4,16 +4,9 @@ metadata:
   name: vestibule-mcp
   namespace: claude-vestibule
   annotations:
-    # Depends on vestibule being Ready — see vestibule deployment.
     argocd.argoproj.io/sync-wave: "1"
 spec:
-  # Single replica is load-bearing: FastMCP keeps per-client session
-  # state in memory. Multiple replicas would serve incompatible sessions
-  # depending on which pod a request hits. See claude-grocy — which
-  # learned this the hard way — for the matching pattern.
-  #
-  # Scaled to zero: Claude usage paused (#748). Restore with `git revert`.
-  # The vestibule web app itself (deployment.yaml) stays up.
+  # Keep one replica because MCP sessions are in memory.
   replicas: 0
   selector:
     matchLabels:
@@ -39,9 +32,6 @@ spec:
             httpGet:
               path: /healthz
               port: http
-            # The MCP blocks startup on the manifest fetch (plus a few
-            # retry attempts if vestibule isn't ready yet). Give it
-            # headroom before declaring it unhealthy.
             initialDelaySeconds: 5
             periodSeconds: 10
             failureThreshold: 6

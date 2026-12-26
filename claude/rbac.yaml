@@ -4,9 +4,7 @@ metadata:
   name: claude
   namespace: claude
 ---
-# Long-lived token for Claude's kubeconfig.
-# k8s 1.24+ no longer auto-creates SA tokens; this Secret causes the
-# token controller to populate .data.token.
+# Long-lived token for the kubeconfig.
 apiVersion: v1
 kind: Secret
 metadata:
@@ -16,9 +14,7 @@ metadata:
     kubernetes.io/service-account.name: claude
 type: kubernetes.io/service-account-token
 ---
-# Cluster-wide read access — explicit resource list, all namespaces.
-# Secrets are intentionally excluded; Claude reads secrets only where
-# a targeted RoleBinding via claude-namespace-admin grants it
+# Keep Secrets out of cluster-wide read access.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -119,10 +115,7 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Write access scoped to individual namespaces via RoleBindings.
-# Claude can write Secrets (credential rotation) and exec into pods
-# (live debugging) only in namespaces that carry a RoleBinding for
-# this ClusterRole.
+# Bind writes per namespace.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -137,15 +130,10 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments/scale", "statefulsets/scale"]
     verbs: ["get", "create", "update", "patch"]
-  # Allow deleting pods so DaemonSet/StatefulSet pods can be recycled
-  # (e.g. stale-IP recovery after CNI changes — scale 0→1 doesn't help
-  # for DaemonSets). Pods are not GitOps-managed; the controller
-  # recreates from declared spec, so this can't bypass ArgoCD.
   - apiGroups: [""]
     resources: ["pods"]
     verbs: ["delete"]
 ---
-# Grant write access in the claude namespace itself.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -160,10 +148,6 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Full namespace-admin in the claude namespace as scratch space.
-# Lets Claude run debug pods (kubectl run, kubectl debug) instead of
-# execing into random app pods that bring their own networking quirks.
-# Scoped strictly to the claude namespace; no cluster-wide impact.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -178,7 +162,6 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Grant write access in the claude-grocy namespace.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -193,7 +176,6 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Grant write access in the claude-waitrose-mcp namespace.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -208,7 +190,6 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Grant write access in the claude-asda-mcp namespace.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -223,7 +204,6 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Grant write access in the claude-vestibule namespace.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -238,7 +218,6 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Grant write access in the claude-notebook namespace.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -253,7 +232,6 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Grant write access in the claude-printer-mcp namespace.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -268,9 +246,6 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Grant write access in the claude-playwright-mcp namespace.
-# Allows restarting the playwright-mcp pod when memory accumulates
-# (--shared-browser-context causes heap growth over long uptimes).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
@@ -285,12 +260,7 @@ subjects:
     name: claude
     namespace: claude
 ---
-# Minimal role for restarting pods only — no secrets, no exec, no scale.
-# Used for namespaces where the operator owns everything except
-# occasional pod-level recycling (e.g. tailscale operator-managed
-# proxy pods that wedge into magicsock derp/STUN flap state).
-# WARNING: bind via RoleBinding (namespace-scoped), not ClusterRoleBinding.
-# A ClusterRoleBinding would grant pods/delete across all namespaces.
+# Use RoleBindings only. A ClusterRoleBinding would allow pod deletion everywhere.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -300,10 +270,6 @@ rules:
     resources: ["pods"]
     verbs: ["delete"]
 ---
-# Grant pod-restart access in tailscale namespace. Allows recycling
-# wedged ts-* proxy pods (derp-route thrash, STUN endpoint flap)
-# without needing Douglas. Operator recreates from declared spec, so
-# this can't bypass GitOps. See fluv/claude#533, #534.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:

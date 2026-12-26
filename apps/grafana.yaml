@@ -115,8 +115,7 @@ spec:
           database:
             type: sqlite3
           paths:
-            # Only local Git Sync repositories need this allowlist. Classic
-            # data sources still load from /etc/grafana/provisioning/datasources.
+            # Restrict the allowlist to local Git Sync repositories.
             permitted_provisioning_paths: /etc/grafana/bootstrap
           provisioning:
             bootstrap_path: /etc/grafana/bootstrap

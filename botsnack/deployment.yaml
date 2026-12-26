@@ -4,8 +4,7 @@ metadata:
   name: botsnack
   namespace: telegram-trading
 spec:
-  # Paused: two 2.85 GB image layers caused unpack churn and DiskPressure.
-  # Rebuild the image before restoring replicas (docs/hetzner-recovery.md).
+  # Rebuild the oversized image before resuming to avoid disk pressure during unpack.
   replicas: 0
   selector:
     matchLabels:

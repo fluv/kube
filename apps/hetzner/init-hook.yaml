@@ -15,7 +15,7 @@ metadata:
 spec:
   project: hetzner
   source:
-    repoURL: https://github.com/fluv/kube.git # this repo!
+    repoURL: https://github.com/fluv/kube.git
     path: hetzner
     targetRevision: HEAD
   destination:

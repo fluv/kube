@@ -16,11 +16,9 @@ spec:
     targetRevision: HEAD
     directory:
       recurse: true
-      # Recovery pause. Keep the absent workloads offline and skip the RCON hook.
+      # Restore secrets first, then remove the exclusion and resume tf2-knocker.
       exclude: "{deployment.yml,bot-deployment.yml,web-deployment.yml,rcon-notice.yml}"
-  # The tf2-knocker (see tf2-knocker/) scales this deployment 0<->1 at
-  # runtime; without these two settings selfHeal would immediately
-  # revert every scale change back to the replica count in git.
+  # Leave replica counts under tf2-knocker control.
   ignoreDifferences:
     - group: apps
       kind: Deployment

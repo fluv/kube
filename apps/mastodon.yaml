@@ -9,7 +9,6 @@ spec:
     namespace: mastodon
     server: https://kubernetes.default.svc
   clusterResourceWhitelist:
-    # Needed to bootstrap the namespace
   - group: ''
     kind: Namespace
   sourceRepos:
@@ -31,13 +30,7 @@ spec:
     path: '.'
     helm:
       valuesObject:
-        # The three Deployments carry a stale preferred nodeAffinity for
-        # pi.home.arpa, left by the client-side apply of 2026-04-25. Argo's
-        # desired state has no affinity, but a merge cannot drop a field that is
-        # absent from its last-applied set, so a full sync, a rollout and server-
-        # side apply all left it in place. This makes the apply a wholesale
-        # overwrite, which drops it. Scoped to Deployments via deploymentAnnotations;
-        # the same option on a Service would try to rewrite clusterIP. See #739.
+        # Limit Replace to Deployments to avoid rewriting Service clusterIPs (#739).
         deploymentAnnotations:
           argocd.argoproj.io/sync-options: Replace=true
         priorityClassName: cluster-critical
@@ -49,7 +42,7 @@ spec:
             existingSecret: mastodon-secrets
           hooks:
             dbPrepare:
-              enabled: false # required for Argo CD apparently https://github.com/mastodon/chart/blob/f0d07aac6069b90ca481d79be918ca24d190538d/values.yaml#L34
+              enabled: false
           persistence:
             assets:
               existingClaim: mastodon-assets
@@ -107,11 +100,6 @@ spec:
           auth:
             existingSecret: mastodon-redis
   project: mastodon
-  # The three Deployments carry a stale preferred nodeAffinity for pi.home.arpa
-  # that a client-side apply will not strip: the field is absent from Argo's
-  # last-applied set, so the three-way merge treats it as another manager's and
-  # leaves it. A full sync plus a rollout on 2026-09-18 left it untouched.
-  # Server-side apply makes field ownership explicit and removes it. See #739.
   syncPolicy:
     syncOptions:
       - ServerSideApply=true

@@ -4,17 +4,7 @@ metadata:
   name: printer-mcp
   namespace: claude-printer-mcp
 spec:
-  # Single replica is load-bearing: per-job state lives in-process (JobStore
-  # dict) so watch_page can find a job submitted by an earlier print_latex
-  # call. Two replicas would split jobs incoherently across pods. Same
-  # constraint as claude-grocy and the other MCP servers; recorded
-  # explicitly here because the printer-mcp design (discussions/890)
-  # specifically depends on per-page reveal state surviving across calls.
-  #
-  # Recreate strategy keeps the single-replica invariant during rolls
-  # (no two pods alive simultaneously, even briefly).
-  #
-  # Scaled to zero: Claude usage paused (#748). Restore with `git revert`.
+  # Keep one replica so watch_page can find jobs stored in memory by print_latex.
   replicas: 0
   strategy:
     type: Recreate
@@ -26,14 +16,6 @@ spec:
       labels:
         app: printer-mcp
     spec:
-      # No fsGroup — there's no mounted volume for the kubelet to chown.
-      # Per-job state is in-process; tempdirs live in /tmp inside the
-      # container's writable ephemeral layer.
-      #
-      # runAsNonRoot + runAsUser are belt-and-braces: the upstream Dockerfile
-      # already drops to uid 1000 via USER app, but pinning both at the pod
-      # level means the kubelet refuses to start the container if a future
-      # image regression ever loses the USER directive.
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -65,10 +47,7 @@ spec:
           resources:
             requests:
               cpu: 10m
-              # Python + uvicorn at idle sits around 50-80Mi.
               memory: 64Mi
             limits:
-              # texlive compilation can spike well past idle. 512Mi gives
-              # plenty of headroom for multi-page documents without risking
-              # OOM during a print job.
+              # Allow for TeX compilation peaks.
               memory: 512Mi

@@ -24,8 +24,6 @@ spec:
           type: RuntimeDefault
       containers:
         - name: slipway
-          # Digest-pinned; Renovate maintains the pin, matching the
-          # vestibule pattern.
           image: ghcr.io/fluv/slipway:main@sha256:eef6d08c48a4334156651566707481b7a63342b057efcee433687284758ea369
           imagePullPolicy: IfNotPresent
           ports:
@@ -39,8 +37,6 @@ spec:
                 secretKeyRef:
                   name: grocy-api-key
                   key: GROCY_APIKEY_VALUE
-                  # Post-merge optional: without the secret the Grocy source
-                  # degrades to "unavailable" on the page; the pod stays up.
                   optional: true
             - name: PROM_URL
               value: "http://prometheus-lifestyle.lifestyle.svc.cluster.local:9090"
@@ -51,8 +47,6 @@ spec:
                 secretKeyRef:
                   name: slipway-home
                   key: SLIPWAY_HOME
-                  # Post-merge optional: without the secret the app falls back
-                  # to its neutral city-centre default coordinate.
                   optional: true
           securityContext:
             allowPrivilegeEscalation: false
