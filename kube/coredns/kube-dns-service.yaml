@@ -1,4 +1,4 @@
-# Local routing requires a ready CoreDNS endpoint on every node.
+# Allow a node to use the bundled DNS endpoint on another node.
 apiVersion: v1
 kind: Service
 metadata:
@@ -14,7 +14,7 @@ metadata:
     prometheus.io/scrape: "true"
 spec:
   clusterIP: 10.43.0.10
-  internalTrafficPolicy: Local
+  internalTrafficPolicy: Cluster
   selector:
     k8s-app: kube-dns
   ports:
