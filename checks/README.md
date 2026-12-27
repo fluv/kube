@@ -11,7 +11,3 @@ Upstream changes to HEAD or a matching chart version can affect the result.
 Other charts get storage checks on explicit claim templates and enabled
 persistence settings in their values. Their generated workloads are outside
 the check. No cluster access is needed.
-
-Each line in `existing-gaps.txt` records fields already absent on one container.
-Remove the corresponding fields when setting resources. Keep new containers
-fully specified so namespace defaults cannot change their resource budgets.

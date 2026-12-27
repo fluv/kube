@@ -12,17 +12,13 @@ FIELDS = {"requests.cpu", "requests.memory", "limits.cpu", "limits.memory"}
 HANDLERS = {"httpGet", "tcpSocket", "grpc", "exec"}
 
 
-def container_errors(container, allowed):
+def container_errors(container):
     resources = container.get("resources") or {}
     present = {f"{group}.{key}" for group in ("requests", "limits")
                for key, value in (resources.get(group) or {}).items() if value not in (None, "", 0, "0")}
-    if allowed & present:
-        yield f"remove restored fields {sorted(allowed & present)} from checks/existing-gaps.txt"
-    missing = FIELDS - present - allowed
+    missing = FIELDS - present
     if missing:
-        yield ("missing " + ", ".join(sorted(missing)) +
-               ". Check the rendered container. For hcloud-csi use controller.resources "
-               "and node.resources (#842).")
+        yield "missing " + ", ".join(sorted(missing)) + ". Set explicit resources before LimitRange defaults apply."
     for key in ("livenessProbe", "readinessProbe", "startupProbe"):
         probe = container.get(key)
         if probe is None:
@@ -77,7 +73,7 @@ def claims(data):
                 yield from claims(value)
 
 
-def check(path, obj, baseline):
+def check(path, obj):
     kind = obj.get("kind")
     name = obj.get("metadata", {}).get("name")
     spec = obj.get("spec") or {}
@@ -102,7 +98,9 @@ def check(path, obj, baseline):
     for group in ("containers", "initContainers"):
         for container in spec.get(group) or []:
             identity = f"{path} {kind}/{name} {group}/{container['name']}"
-            for error in container_errors(container, baseline.pop(identity, set())):
+            for error in container_errors(container):
+                if name.startswith("hcloud-csi-") and error.startswith("missing"):
+                    error += " Check controller.resources and node.resources (#842)."
                 yield f"{identity}: {error}"
 
 
@@ -157,10 +155,6 @@ def needs_render(obj):
 
 
 def main():
-    baseline = {}
-    for line in Path("checks/existing-gaps.txt").read_text().splitlines():
-        identity, fields = line.split(": ")
-        baseline[identity] = set(fields.split())
     paths = subprocess.check_output(["git", "ls-files", "-z", "*.yaml", "*.yml"], text=True)
     errors = []
     with tempfile.TemporaryDirectory() as temp:
@@ -170,12 +164,10 @@ def main():
             for obj in yaml.safe_load_all(Path(path).read_text()):
                 if not obj:
                     continue
-                errors.extend(check(path, obj, baseline))
+                errors.extend(check(path, obj))
                 if needs_render(obj):
                     for rendered in render(obj, Path(temp)):
-                        errors.extend(check(path, rendered, baseline))
-    for identity in baseline:
-        errors.append(f"{identity}: remove stale exception from checks/existing-gaps.txt")
+                        errors.extend(check(path, rendered))
     for error in errors:
         print(error, file=sys.stderr)
     return bool(errors)
