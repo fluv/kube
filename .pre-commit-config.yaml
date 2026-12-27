@@ -12,3 +12,12 @@ repos:
   hooks:
     - id: k8svalidate
       files: .ya?ml$
+- repo: local
+  hooks:
+    - id: cluster-regressions
+      name: Check cluster regressions
+      language: python
+      additional_dependencies: [yq==3.4.3]
+      entry: bash checks/run.sh
+      pass_filenames: false
+      files: '(\.ya?ml$|^checks/)'

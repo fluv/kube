@@ -184,6 +184,13 @@ spec:
     spec:
       initContainers:
         - name: pip-install
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
           image: python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
           command:
             - pip
@@ -230,6 +237,7 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
+              cpu: 500m
               memory: 64Mi
           readinessProbe:
             httpGet:
