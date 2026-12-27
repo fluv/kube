@@ -49,5 +49,6 @@ spec:
               cpu: 10m
               memory: 64Mi
             limits:
+              cpu: 500m
               # Allow for TeX compilation peaks.
               memory: 512Mi

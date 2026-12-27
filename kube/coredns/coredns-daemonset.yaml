@@ -44,6 +44,7 @@ spec:
         - /etc/coredns/Corefile
         resources:
           limits:
+            cpu: 500m
             memory: 170Mi
           requests:
             cpu: 30m

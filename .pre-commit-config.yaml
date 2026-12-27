@@ -17,7 +17,7 @@ repos:
     - id: cluster-regressions
       name: Check cluster regressions
       language: python
-      additional_dependencies: [PyYAML==6.0.3]
-      entry: python -B checks/cluster.py
+      additional_dependencies: [yq==3.4.3]
+      entry: bash checks/run.sh
       pass_filenames: false
       files: '(\.ya?ml$|^checks/)'

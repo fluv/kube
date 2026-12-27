@@ -1,5 +1,7 @@
-Run `pre-commit run cluster-regressions --all-files` with Helm and Git on PATH.
-Run the unit tests with `python3 -B checks/test_cluster.py` and PyYAML installed.
+Run `pre-commit run cluster-regressions --all-files` on Linux (amd64 or arm64)
+with Helm, jq and Git on PATH. The hook installs yq and a checksum-pinned
+Conftest binary, runs `conftest verify -p checks` for the Rego tests and
+checks manifests with `conftest test`.
 
 The hook checks tracked YAML, including paused workloads and init containers.
 For the Hetzner CSI and Prometheus MCP charts it also runs Helm with the
