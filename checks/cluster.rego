@@ -11,12 +11,19 @@ containers contains c if {
     some c in pod[group]
 }
 
+# A zero significand stays zero with any Kubernetes unit or exponent.
+missing_resource(value) if value in {null, "", 0}
+missing_resource(value) if {
+    is_string(value)
+    regex.match(`^[+-]?(0+(\.0*)?|\.0+)([a-zA-Z]+|[eE][+-]?[0-9]+)?$`, value)
+}
+
 deny contains msg if {
     some c in containers
     missing := {sprintf("%s.%s", [group, field]) |
         some group in {"requests", "limits"}
         some field in {"cpu", "memory"}
-        object.get(c, ["resources", group, field], null) in {null, "", "0", 0}
+        missing_resource(object.get(c, ["resources", group, field], null))
     }
     count(missing) > 0
     msg := sprintf("%s/%s: set %s explicitly before LimitRange defaults apply (#842)", [input.metadata.name, c.name, concat(", ", sort(missing))])

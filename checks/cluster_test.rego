@@ -36,3 +36,19 @@ test_chart_storage if {
     errors := deny with input as obj
     count(errors) == 1
 }
+
+test_zero_quantities if {
+    every value in [0, "0", "0m", "0Mi", "0.0", "+00.00Gi", ".0", "0e3"] {
+        budget := {"cpu": value, "memory": "16Mi"}
+        c := {"name": "app", "resources": {"requests": budget, "limits": budget}}
+        obj := {"kind": "Pod", "metadata": {"name": "example"}, "spec": {"containers": [c]}}
+        errors := deny with input as obj
+        count(errors) == 1
+    }
+}
+
+test_nonzero_quantities if {
+    every value in [1, "1m", "0.01", "0.5Gi", "1e-3"] {
+        not missing_resource(value)
+    }
+}
