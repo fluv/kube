@@ -9,6 +9,7 @@ metadata:
     kubernetes.io/cluster-service: "true"
     kubernetes.io/name: CoreDNS
   annotations:
+    argocd.argoproj.io/sync-options: Prune=false
     prometheus.io/port: "9153"
     prometheus.io/scrape: "true"
 spec:

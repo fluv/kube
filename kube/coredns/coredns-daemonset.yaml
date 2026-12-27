@@ -3,6 +3,8 @@ kind: DaemonSet
 metadata:
   name: coredns
   namespace: kube-system
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=confirm
   labels:
     k8s-app: kube-dns
     kubernetes.io/name: CoreDNS

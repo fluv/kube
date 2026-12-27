@@ -1,6 +1,8 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
   labels:
     kubernetes.io/bootstrapping: rbac-defaults
   name: system:coredns
