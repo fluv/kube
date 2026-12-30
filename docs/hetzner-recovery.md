@@ -55,3 +55,32 @@ For released Longhorn PVs, check claims, attachments and backing storage
 before cleanup. Keep finalizers intact. If Longhorn is still installed,
 follow the [upstream uninstall sequence](https://longhorn.io/docs/1.11.1/deploy/uninstall/#uninstalling-longhorn-using-argo-cd).
 Argo CD pruning skips the Helm PreDelete hook.
+
+## Hand over DNS to k3s
+
+The recovery cluster already has a bundled CoreDNS Deployment. On older
+installations check every server for `--disable=coredns` or its config-file
+equivalent. Enable bundled DNS and restart affected servers before retiring
+the DaemonSet. With one bundled replica, DNS can be unavailable during pod
+replacement or a node outage. We accept that trade-off for this cluster.
+
+1. Keep the DaemonSet running. Verify the bundled Deployment is ready and
+   its pod is an endpoint of `kube-system/kube-dns`. Check that the Service
+   uses `internalTrafficPolicy: Cluster`. From each node's pod network,
+   query both the bundled pod IP and Service IP over UDP and TCP for
+   `kubernetes.default.svc.cluster.local.` and `saraneth.`. Compare the latter
+   with the intended PostgreSQL and Redis host for Mastodon. Preserve that
+   mapping across rebuilds. If it is missing, configure it in DNS before
+   proceeding. Fresh installs also need this record before restoring Mastodon.
+2. Before merging the manifest removal, verify live `Prune=false` and k3s
+   ownership on the Service, ConfigMap, ServiceAccount, ClusterRole and
+   ClusterRoleBinding. Record their UIDs. Check `Prune=confirm` on the
+   DaemonSet. Schedule the merge when an operator can confirm pruning.
+3. After Argo CD sees the removal, check pending deletions and approve only
+   the DaemonSet prune. Keep all five shared objects. Check their UIDs and
+   repeat the DNS queries. If resolution fails, restore the DaemonSet from
+   the prior revision with cluster-wide routing.
+4. Once the five objects are absent from desired state, remove their
+   `argocd.argoproj.io/tracking-id` annotations, verify detachment, then
+   remove their temporary `argocd.argoproj.io/sync-options` annotations.
+   Preserve the k3s annotations and check the DNS records again.

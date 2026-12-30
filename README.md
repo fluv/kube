@@ -5,9 +5,8 @@ with other services and portable enough to run on a Raspberry Pi.
 
 ## Getting this running
 
-1. Install k3s with `--disable=coredns`. Keep Traefik enabled.
-2. Run `kubectl apply -f kube/coredns/` for DNS.
-3. Install [Argo CD](https://argo-cd.readthedocs.io/en/stable/getting_started/), then run `kubectl apply -f apps/apps.yaml`.
+1. Install k3s with the bundled CoreDNS and Traefik enabled.
+2. Install [Argo CD](https://argo-cd.readthedocs.io/en/stable/getting_started/), then run `kubectl apply -f apps/apps.yaml`.
 
 Keep [Argo CD](https://argocd.gentoo-mine.ts.net/) and Grafana private.
 Anyone who can reach them has admin access.
