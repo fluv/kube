@@ -20,7 +20,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: zkzhome
-          image: ghcr.io/zuzak/zkzhome@sha256:31b2f9d91a0f2771fbe710f2d2f2ec29a6d5ae18293a8148d047ccd308e6cea4
+          image: ghcr.io/zuzak/zkzhome@sha256:4467457aaaf2ab2236f4449c9b61451b43031d104ae02a9fb62d76caf26517d4
           env:
             - name: PORT
               value: "8080"
